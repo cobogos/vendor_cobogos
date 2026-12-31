@@ -73,6 +73,8 @@ These steps are being tried for the first time. The full guide, with what the ma
 
 **When assembling fails with "does not declare".** Home asks for a permission that only the system gives, and `home/permissions.json` in `cobogos` does not list it. Add it there with the reason. Without it, the phone would not start.
 
+**When it fails with "in the wrong list".** The permission is under `signature` and its protection level in `frameworks/base/core/res/AndroidManifest.xml` has `privileged`, or the other way round. Move it. The level can change between versions of Android.
+
 ## Tests
 
 ```sh

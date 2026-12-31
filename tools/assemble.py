@@ -55,10 +55,20 @@ def undeclared(component, asked, privileged):
     return sorted((set(asked) & set(privileged)) - declared)
 
 
-def privileged_permissions(manifest):
-    """Every permission of the platform that an ordinary app cannot hold."""
+def misfiled(component, levels):
+    """Permissions declared in the wrong list. Android does not start with a privileged one in the signature list."""
+    return sorted(name for kind in ("privileged", "signature") for name in component.get(kind, {})
+                  if ("privileged" in levels.get(name, [])) != (kind == "privileged"))
+
+
+def protection_levels(manifest):
+    """What the platform asks of an app to give it each permission."""
     android = "{http://schemas.android.com/apk/res/android}"
-    levels = {p.get(f"{android}name"): (p.get(f"{android}protectionLevel") or "normal").split("|") for p in xml.parse(manifest).iter("permission")}
+    return {p.get(f"{android}name"): (p.get(f"{android}protectionLevel") or "normal").split("|") for p in xml.parse(manifest).iter("permission")}
+
+
+def privileged_permissions(levels):
+    """Every permission of the platform that an ordinary app cannot hold."""
     return {name for name, level in levels.items() if {"signature", "internal", "signatureOrSystem"} & set(level)}
 
 
@@ -132,9 +142,13 @@ def main():
     if not platform.exists():
         sys.exit(f"no platform manifest in {args.tree}: name the LineageOS tree with --tree")
     home = json.loads((cobogos / "home/permissions.json").read_text(encoding="utf-8"))
-    missing = undeclared(home, requested(cobogos / "home/src/main/AndroidManifest.xml"), privileged_permissions(platform))
+    levels = protection_levels(platform)
+    missing = undeclared(home, requested(cobogos / "home/src/main/AndroidManifest.xml"), privileged_permissions(levels))
     if missing:
         sys.exit(f"home/permissions.json does not declare: {', '.join(missing)}")
+    wrong = misfiled(home, levels)
+    if wrong:
+        sys.exit(f"home/permissions.json has in the wrong list, privileged or signature: {', '.join(wrong)}")
     for name, content in texts(cobogos).items():
         path = HERE / name
         path.parent.mkdir(parents=True, exist_ok=True)

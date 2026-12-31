@@ -21,6 +21,11 @@ class Assemble(unittest.TestCase):
     def test_a_permission_left_undeclared_is_found(self):
         self.assertEqual(assemble.undeclared(HOME, ["P", "X", "INTERNET"], ["P", "S", "X"]), ["X"])
 
+    def test_a_permission_in_the_wrong_list_is_found(self):
+        levels = {"P": ["signature", "privileged"], "S": ["signature", "recents"]}
+        self.assertEqual(assemble.misfiled(HOME, levels), [])
+        self.assertEqual(assemble.misfiled({**HOME, "privileged": {"S": "why"}, "signature": {"P": "why"}}, levels), ["P", "S"])
+
     def test_no_font_family_is_named_twice_and_every_one_is_brise(self):
         families = list(xml.fromstring(assemble.fonts().encode()))
         names = [family.get("name") for family in families]

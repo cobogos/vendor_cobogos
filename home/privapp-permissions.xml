@@ -5,10 +5,10 @@
         <permission name="android.permission.CHANGE_OVERLAY_PACKAGES" />
         <permission name="android.permission.MODIFY_DAY_NIGHT_MODE" />
         <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="android.permission.START_TASKS_FROM_RECENTS" />
     </privapp-permissions>
     <signature-permissions package="org.cobogos.home">
         <permission name="android.permission.READ_FRAME_BUFFER" />
         <permission name="android.permission.REMOVE_TASKS" />
-        <permission name="android.permission.START_TASKS_FROM_RECENTS" />
     </signature-permissions>
 </permissions>
