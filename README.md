@@ -79,7 +79,7 @@ These steps are being tried for the first time. The full guide, with what the ma
 python3 -m unittest discover tools
 ```
 
-They check the permission lists, the font families, and that each overlay has the name Home looks for.
+They check the permission lists, the font families, and that each overlay has the name Home looks for, and that this page names every path.
 
 ## Contributing
 
