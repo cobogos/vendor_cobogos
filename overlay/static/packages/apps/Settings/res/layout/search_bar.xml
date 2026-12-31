@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- The search field of Settings, as docs/brise/ draws a text field. Settings asks for these ids. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/search_action_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/brise_field"
+    android:focusedByDefault="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/brise_size_touch_target"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/brise_space_3">
+
+    <TextView
+        android:id="@+id/search_bar_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:text="@string/homepage_search"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/Brise.Type.Body"
+        android:textColor="@color/materialColorOnSurfaceVariant" />
+</LinearLayout>

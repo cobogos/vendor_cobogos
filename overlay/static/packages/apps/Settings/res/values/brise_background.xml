@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- A page is on the background of Brise. Android puts it on the color of a card. These add to
+     the styles of Settings, which keep the rest of what they say. -->
+<resources>
+    <style name="Theme.Settings" parent="Theme.SettingsBase">
+        <item name="android:colorBackground">@*android:color/materialColorSurface</item>
+    </style>
+    <style name="Theme.Settings.Home" parent="Theme.Settings.HomeBase">
+        <item name="android:colorBackground">@*android:color/materialColorSurface</item>
+    </style>
+</resources>
