@@ -1,16 +1,55 @@
 # vendor_cobogos
 
-What turns a LineageOS tree into CobogOS: the product, the resource overlays, the fonts, and Home, already compiled. It lives at `vendor/cobogos` in the tree.
+What turns a [LineageOS](https://lineageos.org) source tree into CobogOS: the product, the resource overlays, the typeface, the boot animation, and Home, already compiled. It lives at `vendor/cobogos` in the tree and changes no file of LineageOS.
 
-## Assembling
+The code of Home, the design, and the documentation of the whole system are in [cobogos](https://github.com/cobogos/cobogos). How the repositories connect is in [its map](https://github.com/cobogos/cobogos/blob/main/docs/repositories.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    cobogos["cobogos<br/>repository"] -->|"tools/assemble.py"| generated["Home.apk, permissions,<br/>colors, corners, typeface,<br/>boot animation"]
+    generated --> common["config/common.mk<br/>what every product has"]
+    hand["Defaults written here"] --> common
+    common --> product["products/<br/>one file per product"]
+    lineage["The LineageOS product"] --> product
+    product -->|"m"| image["Image"]
+```
+
+A product here inherits one of LineageOS whole, then `config/common.mk`, which adds what makes it CobogOS. Three mechanisms do all of it:
+
+| Mechanism | For | Where |
+|---|---|---|
+| A package that replaces another | Home, in place of the upstream launcher | `home/Android.bp`, in `overrides` |
+| An overlay applied on the phone | Colors, corners, type, defaults. The ones of a user's choice are off until Home turns them on. | `overlay/`, except `static/` |
+| An overlay applied when the image is built | What no overlay on the phone may reach | `overlay/static/` |
+
+## Where things are
+
+| Path | What it is | Written by |
+|---|---|---|
+| `AndroidProducts.mk` | The list of products | Hand |
+| `products/` | One file per product | Hand |
+| `config/common.mk` | What every product includes | Hand |
+| `config/overlays.mk` | The list of generated overlays | `assemble.py` |
+| `home/` | `Android.bp`, by hand; the APK, its commit, and its permission lists | `assemble.py`. The APK and `COMMIT` are not in Git. |
+| `overlay/CobogosDefaultsOverlay/` | Type and defaults of the whole system: dark theme, three buttons, Home as multitasking | Hand |
+| `overlay/framework/`, `systemui/`, `settings/`, `permissions/` | `factory/` is the look the system starts with. Each other directory is one Accent or Corner Style. | `assemble.py` |
+| `overlay/static/` | Resources changed when the image is built | Hand |
+| `bootanimation/` | The boot animation | Copied by `assemble.py` |
+| `fonts/` | Source Sans 3, under the SIL Open Font License, and the list that gives it to every family Android's apps ask for | `assemble.py`, except `Android.bp` |
+| `replaced.find-ignore` | The manifest copies it into the directory of a LineageOS module that one of ours replaces, so that the build does not read that directory | Hand |
+| `tools/` | `assemble.py` and its tests | Hand |
+
+## Building
+
+First, bring everything that comes from `cobogos`. It needs a JDK 21 and an Android SDK, to compile Home.
 
 ```sh
 python3 tools/assemble.py <cobogos checkout>
 ```
 
-It builds Home with the build of the [cobogos](https://github.com/cobogos/cobogos) repository and writes here everything that comes from there: the APK, the permission allowlists, the colors, the shapes, and the fonts. Generated files say so on their second line and are never edited.
-
-Then, in the LineageOS tree:
+Then, at the root of the source tree:
 
 ```sh
 source build/envsetup.sh
@@ -18,22 +57,34 @@ lunch lineage_sdk_cobogos_x86_64-cp2a-userdebug
 m emu_img_zip
 ```
 
-## Contents
+These steps are being tried for the first time. The full guide, with what the machine needs, will be in the `cobogos` repository once an image built with them has started.
 
-| Path | What it is |
+## How to change something
+
+| To change | Do |
 |---|---|
-| `products/` | One file per product |
-| `config/common.mk` | What every product includes |
-| `home/` | Home, which replaces the upstream launcher, and its permissions |
-| `overlay/CobogosDefaultsOverlay/` | Type and defaults of the whole system, written by hand |
-| `overlay/framework/`, `systemui/`, `settings/`, `permissions/` | Generated. `factory/` is the look the system starts with, and the others are one overlay per other Accent and Corner Style, turned on by Home |
-| `overlay/static/` | Resources changed when the image is built |
-| `bootanimation/` | The boot animation, rendered in the cobogos repository |
-| `fonts/` | Source Sans 3, under the SIL Open Font License |
-| `replaced.find-ignore` | Copied by the manifest into the directory of a LineageOS module that one of ours replaces, so that the build does not read it |
+| A color, a corner, or the typeface | Change it in `cobogos`, then run `assemble.py`. Never edit a generated file: it says so on its second line. |
+| Which packages the image has | `config/common.mk` |
+| A default of Android | `overlay/CobogosDefaultsOverlay/res/values/config.xml`. Check that the resource exists in `frameworks/base/core/res`: a name that does not exist fails the build. |
+| A resource of another app, in every image | An overlay beside the others. If the app only allows some resources to be changed while running, use `overlay/static/`. |
+| A file that LineageOS already installs | Give our module the same name, and hide theirs through the manifest, as `fonts/` does. Two modules may not install one file. |
+
+**Adding a product.** Copy a file of `products/`, inherit the LineageOS product of that target and then `config/common.mk`, and add it to `AndroidProducts.mk`. Two rules about its name: it starts with `lineage_`, because LineageOS applies its base only to those; and one for the emulator starts with `lineage_sdk_`, because only those get their image packed.
+
+**When assembling fails with "does not declare".** Home asks for a permission that only the system gives, and `home/permissions.json` in `cobogos` does not list it. Add it there with the reason. Without it, the phone would not start.
 
 ## Tests
 
 ```sh
 python3 -m unittest discover tools
 ```
+
+They check the permission lists, the font families, and that each overlay has the name Home looks for.
+
+## Contributing
+
+The rules are those of [cobogos](https://github.com/cobogos/cobogos/blob/main/CONTRIBUTING.md), and so are the ones for [documentation](https://github.com/cobogos/cobogos/blob/main/docs/documentation.md) and for [reporting a security problem](https://github.com/cobogos/cobogos/blob/main/SECURITY.md).
+
+## License
+
+[Apache 2.0](./LICENSE), except the typeface, whose license is in [`fonts/LICENSE.md`](./fonts/LICENSE.md).
