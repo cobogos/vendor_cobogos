@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The Quick Controls of docs/brise/status-and-actions.md. The first four are the factory row. -->
+    <string name="quick_settings_tiles_default_split" translatable="false">
+        wifi,bt,dnd,flashlight,cell,airplane,rotation,location,battery,hotspot,dark
+    </string>
+    <!-- One background for the whole screen: the color of the notifications, which is that of Brise. -->
+    <color name="shade_panel_fallback">@android:color/system_surface_dim_light</color>
+    <!-- Between two cards. -->
+    <dimen name="notification_divider_height">@dimen/brise_space_2</dimen>
+</resources>

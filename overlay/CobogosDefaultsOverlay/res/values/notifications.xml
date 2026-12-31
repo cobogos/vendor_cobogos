@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- The card of docs/brise/status-and-actions.md: a title and a line of text. The icon of the app
+     is in the heading above the cards. Lengths are those of the Brise Tokens. -->
+<resources>
+    <dimen name="notification_2025_icon_circle_size">0dp</dimen>
+    <dimen name="notification_2025_icon_circle_padding">0dp</dimen>
+    <dimen name="notification_2025_content_margin_start">16dp</dimen>
+    <dimen name="notification_2025_actions_margin_start">16dp</dimen>
+    <dimen name="notification_2025_action_list_margin_bottom">12dp</dimen>
+    <!-- What Android adds below a card with no actions, on top of the margin above. -->
+    <dimen name="notification_2025_action_list_min_height">0dp</dimen>
+    <!-- The title and the text are centered in the card, so less around them is room for both. -->
+    <dimen name="notification_2025_reduced_margin">4dp</dimen>
+    <dimen name="notification_2025_additional_margin">0dp</dimen>
+    <!-- The arrow, with nothing behind it. -->
+    <dimen name="notification_2025_expand_button_icon_size">24dp</dimen>
+    <dimen name="notification_2025_expand_button_pill_height">40dp</dimen>
+    <dimen name="notification_2025_expand_button_pill_width">24dp</dimen>
+    <dimen name="notification_2025_expand_button_vertical_icon_padding">0dp</dimen>
+    <dimen name="notification_2025_expand_button_horizontal_icon_padding">0dp</dimen>
+    <dimen name="notification_title_text_size">21sp</dimen>
+    <dimen name="notification_text_size">14sp</dimen>
+</resources>

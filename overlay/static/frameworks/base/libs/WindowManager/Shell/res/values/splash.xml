@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0
+     An app opens as the Turnstile of its own page, with no icon on a disc while it loads. -->
+<resources>
+    <bool name="config_canUseAppIconForSplashScreen">false</bool>
+</resources>
