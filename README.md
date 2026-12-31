@@ -28,6 +28,7 @@ m emu_img_zip
 | `overlay/CobogosFrameworkOverlay/` | Color, shape, type, and defaults of the whole system |
 | `overlay/choices/` | One overlay per other Accent and Corner Style, turned on by Home |
 | `overlay/static/` | Resources changed when the image is built |
+| `bootanimation/` | The boot animation, rendered in the cobogos repository |
 | `fonts/` | Source Sans 3, under the SIL Open Font License |
 
 ## Tests

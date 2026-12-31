@@ -139,6 +139,7 @@ def main():
     for file in WEIGHTS:
         shutil.copyfile(cobogos / f"brise/library/src/main/res/font/source_sans_3_{file.lower()}.ttf", HERE / f"fonts/SourceSans3-{file}.ttf")
     shutil.copyfile(cobogos / "prototype/fonts/LICENSE.md", HERE / "fonts/LICENSE.md")
+    shutil.copyfile(cobogos / "brand/bootanimation.zip", HERE / "bootanimation/bootanimation.zip")
     if not args.no_build:
         subprocess.run([str(cobogos / "gradlew"), "-p", str(cobogos), ":home:assembleRelease", "--console=plain"], check=True)
         shutil.copyfile(cobogos / APK, HERE / "home/Home.apk")

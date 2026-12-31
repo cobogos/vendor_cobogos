@@ -19,3 +19,6 @@ PRODUCT_PRODUCT_PROPERTIES += \
 # Changes to resources that no runtime overlay may reach.
 PRODUCT_PACKAGE_OVERLAYS += vendor/cobogos/overlay/static
 PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += vendor/cobogos/overlay/static
+
+# The build of LineageOS puts this file in place of its own boot animation.
+TARGET_BOOTANIMATION := vendor/cobogos/bootanimation/bootanimation.zip
