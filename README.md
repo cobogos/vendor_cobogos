@@ -26,6 +26,7 @@ m emu_img_zip
 | `config/common.mk` | What every product includes |
 | `home/` | Home, which replaces the upstream launcher, and its permissions |
 | `overlay/CobogosFrameworkOverlay/` | Color, shape, type, and defaults of the whole system |
+| `overlay/choices/` | One overlay per other Accent and Corner Style, turned on by Home |
 | `overlay/static/` | Resources changed when the image is built |
 | `fonts/` | Source Sans 3, under the SIL Open Font License |
 

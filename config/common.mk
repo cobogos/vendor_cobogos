@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: The CobogOS contributors
 # SPDX-License-Identifier: Apache-2.0
 
+include vendor/cobogos/config/choices.mk
+
 # What CobogOS adds to any LineageOS product. Home takes the place of the upstream launcher
 # through "overrides" in its own definition.
 PRODUCT_PACKAGES += \

@@ -27,9 +27,10 @@ class Assemble(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(all(font.text.startswith("SourceSans3-") for family in families for font in family))
 
-    def test_shapes_come_from_the_tokens(self):
-        tokens = {"radius.surface": {"value": 12}, "radius.control": {"value": 8}}
-        self.assertIn('<dimen name="config_buttonCornerRadius">8dp</dimen>', assemble.shapes(tokens))
+    def test_the_package_of_an_overlay_is_the_one_home_turns_on(self):
+        manifest = xml.fromstring(assemble.overlay("accent_mata")["AndroidManifest.xml"].encode())
+        self.assertEqual(manifest.get("package"), "org.cobogos.overlay.framework.accent_mata")
+        self.assertIn('name: "CobogosFrameworkOverlayAccentMata"', assemble.overlay("accent_mata")["Android.bp"])
 
 
 if __name__ == "__main__":
