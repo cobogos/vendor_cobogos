@@ -8,7 +8,7 @@ include vendor/cobogos/config/overlays.mk
 PRODUCT_PACKAGES += \
     CobogosHome \
     CobogosDefaultsOverlay \
-    cobogos_fonts_customization \
+    fonts_customization.xml \
     SourceSans3-Light.ttf \
     SourceSans3-Regular.ttf \
     SourceSans3-Semibold.ttf

@@ -28,10 +28,10 @@ prebuilt_font {
     licenses: ["vendor_cobogos_fonts_license"],
 }
 
+// LineageOS installs a module of this name, and two modules may not write one file. The manifest hides
+// theirs by copying replaced.find-ignore into its directory, so the name they ask for means this one.
 prebuilt_etc {
-    name: "cobogos_fonts_customization",
+    name: "fonts_customization.xml",
     src: "fonts_customization.xml",
-    filename: "fonts_customization.xml",
     product_specific: true,
-    overrides: ["fonts_customization.xml"],
 }

@@ -30,6 +30,7 @@ m emu_img_zip
 | `overlay/static/` | Resources changed when the image is built |
 | `bootanimation/` | The boot animation, rendered in the cobogos repository |
 | `fonts/` | Source Sans 3, under the SIL Open Font License |
+| `replaced.find-ignore` | Copied by the manifest into the directory of a LineageOS module that one of ours replaces, so that the build does not read it |
 
 ## Tests
 
