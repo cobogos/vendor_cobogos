@@ -1,0 +1,15 @@
+diff --git a/bootstrap/command.go b/bootstrap/command.go
+index e5f6862..20422f6 100644
+--- a/bootstrap/command.go
++++ b/bootstrap/command.go
+@@ -72,6 +72,10 @@ func RunBlueprint(args Args, stopBefore StopBefore, ctx *blueprint.Context, conf
+ 
+ 	if args.NoGC {
+ 		debug.SetGCPercent(-1)
++	} else {
++		// Collect more often, so the analysis fits in 32 GB of memory.
++		debug.SetGCPercent(35)
++		debug.SetMemoryLimit(22 << 30)
+ 	}
+ 
+ 	if args.Cpuprofile != "" {

@@ -16,13 +16,14 @@ flowchart LR
     product -->|"m"| image["Image"]
 ```
 
-A product here inherits one of LineageOS whole, then `config/common.mk`, which adds what makes it CobogOS. Three mechanisms do all of it:
+A product here inherits one of LineageOS whole, then `config/common.mk`, which adds what makes it CobogOS. Four mechanisms do all of it:
 
 | Mechanism | For | Where |
 |---|---|---|
 | A package that replaces another | Home, in place of the upstream launcher | `home/Android.bp`, in `overrides` |
 | An overlay applied on the phone | Colors, corners, type, defaults. The ones of a user's choice are off until Home turns them on. | `overlay/`, except `static/` |
 | An overlay applied when the image is built | What no overlay on the phone may reach | `overlay/static/` |
+| An option of Android set to another value | What LineageOS keeps behind an option, such as the cards of Settings | `release/` |
 
 ## Where things are
 
@@ -35,11 +36,13 @@ A product here inherits one of LineageOS whole, then `config/common.mk`, which a
 | `home/` | `Android.bp`, by hand; the APK, its commit, and its permission lists | `assemble.py`. The APK and `COMMIT` are not in Git. |
 | `overlay/CobogosDefaultsOverlay/` | Type and defaults of the whole system: dark theme, three buttons, Home as multitasking | Hand |
 | `overlay/framework/`, `systemui/`, `settings/`, `permissions/` | `factory/` is the look the system starts with. Each other directory is one Accent or Corner Style. | `assemble.py` |
-| `overlay/static/` | Resources changed when the image is built | Hand |
+| `overlay/static/` | Resources changed when the image is built: the Quick Controls, the look of Settings, and the motion between screens | Hand, except the tokens, the icons, and `brise_title.xml` of Settings, and the motions, by `assemble.py` |
+| `brise/` | The Brise Tokens and the icons as an Android library, `BriseResources`, for the apps of Android that CobogOS changes | `res/` by `assemble.py`, the rest by hand |
+| `release/` | Options of Android with a value of ours. The build finds it by its place. | Hand |
 | `bootanimation/` | The boot animation | Copied by `assemble.py` |
 | `fonts/` | Source Sans 3, under the SIL Open Font License, and the list that gives it to every family Android's apps ask for | `assemble.py`, except `Android.bp` |
 | `replaced.find-ignore` | The manifest copies it into the directory of a LineageOS module that one of ours replaces, so that the build does not read that directory | Hand |
-| `tools/` | `assemble.py` and its tests | Hand |
+| `tools/` | `assemble.py` and the tests; in `build/`, the scripts that build and start an image | Hand |
 
 ## Building
 
@@ -57,7 +60,14 @@ lunch lineage_sdk_cobogos_x86_64-cp2a-userdebug
 m emu_img_zip
 ```
 
-These steps are being tried for the first time. The full guide, with what the machine needs, will be in the `cobogos` repository once an image built with them has started.
+An image built with them started on the emulator. The [full guide](https://github.com/cobogos/cobogos/blob/main/docs/building.md) says what the machine needs, how to build one part, and how to start the image. It uses the scripts of `tools/build/`, each of which says on its first lines what it does:
+
+| Script | For |
+|---|---|
+| `build.sh` | A build that stops itself before it takes all the memory or the disk |
+| `slim.sh`, `blueprint-memory.patch` | Building for the emulator with 32 GB of memory |
+| `hidden.sh`, `missing.sh` | What `slim.sh` leaves out that the image needs |
+| `boot.sh` | Starting an image on the emulator |
 
 ## How to change something
 
@@ -67,6 +77,9 @@ These steps are being tried for the first time. The full guide, with what the ma
 | Which packages the image has | `config/common.mk` |
 | A default of Android | `overlay/CobogosDefaultsOverlay/res/values/config.xml`. Check that the resource exists in `frameworks/base/core/res`: a name that does not exist fails the build. |
 | A resource of another app, in every image | An overlay beside the others. If the app only allows some resources to be changed while running, use `overlay/static/`. |
+| An option of Android (`aconfig`) | A directory in `release/aconfig/cp2a/` named after the package of the option, like the one there |
+| The motion between two screens or two apps | Its duration, angle, and easing are Brise Tokens in `cobogos`. Which motions of Android take it: `SCREENS` in `tools/assemble.py`. |
+| An icon of the first screen of Settings | `SETTINGS_ICONS` in `tools/assemble.py`, which gives each of theirs a Brise icon |
 | A file that LineageOS already installs | Give our module the same name, and hide theirs through the manifest, as `fonts/` does. Two modules may not install one file. |
 
 **Adding a product.** Copy a file of `products/`, inherit the LineageOS product of that target and then `config/common.mk`, and add it to `AndroidProducts.mk`. Two rules about its name: it starts with `lineage_`, because LineageOS applies its base only to those; and one for the emulator starts with `lineage_sdk_`, because only those get their image packed.
