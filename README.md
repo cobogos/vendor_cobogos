@@ -14,7 +14,7 @@ Then, in the LineageOS tree:
 
 ```sh
 source build/envsetup.sh
-lunch lineage_cobogos_x86_64-cp2a-userdebug
+lunch lineage_sdk_cobogos_x86_64-cp2a-userdebug
 m emu_img_zip
 ```
 
