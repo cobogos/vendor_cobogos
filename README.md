@@ -25,8 +25,8 @@ m emu_img_zip
 | `products/` | One file per product |
 | `config/common.mk` | What every product includes |
 | `home/` | Home, which replaces the upstream launcher, and its permissions |
-| `overlay/CobogosFrameworkOverlay/` | Color, shape, type, and defaults of the whole system |
-| `overlay/choices/` | One overlay per other Accent and Corner Style, turned on by Home |
+| `overlay/CobogosDefaultsOverlay/` | Type and defaults of the whole system, written by hand |
+| `overlay/framework/`, `systemui/`, `settings/`, `permissions/` | Generated. `factory/` is the look the system starts with, and the others are one overlay per other Accent and Corner Style, turned on by Home |
 | `overlay/static/` | Resources changed when the image is built |
 | `bootanimation/` | The boot animation, rendered in the cobogos repository |
 | `fonts/` | Source Sans 3, under the SIL Open Font License |

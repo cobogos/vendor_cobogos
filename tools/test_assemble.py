@@ -28,9 +28,16 @@ class Assemble(unittest.TestCase):
         self.assertTrue(all(font.text.startswith("SourceSans3-") for family in families for font in family))
 
     def test_the_package_of_an_overlay_is_the_one_home_turns_on(self):
-        manifest = xml.fromstring(assemble.overlay("accent_mata")["AndroidManifest.xml"].encode())
-        self.assertEqual(manifest.get("package"), "org.cobogos.overlay.framework.accent_mata")
-        self.assertIn('name: "CobogosFrameworkOverlayAccentMata"', assemble.overlay("accent_mata")["Android.bp"])
+        files = assemble.overlay("systemui", "com.android.systemui", "corner_soft")
+        manifest = xml.fromstring(files["AndroidManifest.xml"].encode())
+        self.assertEqual(manifest.get("package"), "org.cobogos.overlay.systemui.corner_soft")
+        self.assertIsNone(manifest[0].get("{http://schemas.android.com/apk/res/android}isStatic"))
+        self.assertIn('name: "CobogosOverlaySystemuiCornerSoft"', files["Android.bp"])
+
+    def test_the_factory_look_is_always_on(self):
+        manifest = xml.fromstring(assemble.overlay("settings", "com.android.settings")["AndroidManifest.xml"].encode())
+        self.assertEqual(manifest.get("package"), "org.cobogos.overlay.settings")
+        self.assertEqual(manifest[0].get("{http://schemas.android.com/apk/res/android}isStatic"), "true")
 
 
 if __name__ == "__main__":
