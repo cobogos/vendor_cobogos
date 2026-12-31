@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.cobogos.overlay.framework">
+
+    <!-- Above the overlays of LineageOS, whose highest priority is 300. -->
+    <overlay
+        android:isStatic="true"
+        android:priority="900"
+        android:targetPackage="android" />
+</manifest>

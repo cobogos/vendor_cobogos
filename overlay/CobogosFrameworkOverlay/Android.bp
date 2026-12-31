@@ -1,0 +1,7 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+runtime_resource_overlay {
+    name: "CobogosFrameworkOverlay",
+    product_specific: true,
+}

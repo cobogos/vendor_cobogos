@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// Built by tools/assemble.py from the cobogos repository. See README.md.
+android_app_import {
+    name: "CobogosHome",
+    apk: "Home.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    overrides: [
+        "Launcher3",
+        "Launcher3QuickStep",
+        "Launcher3QuickStepGo",
+    ],
+    required: [
+        "privapp-permissions-org.cobogos.home.xml",
+        "default-permissions-org.cobogos.home.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-org.cobogos.home.xml",
+    src: "privapp-permissions.xml",
+    filename_from_src: false,
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "default-permissions-org.cobogos.home.xml",
+    src: "default-permissions.xml",
+    filename_from_src: false,
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}

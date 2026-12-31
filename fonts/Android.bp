@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+license {
+    name: "vendor_cobogos_fonts_license",
+    license_kinds: ["SPDX-license-identifier-OFL"],
+    license_text: ["LICENSE.md"],
+}
+
+prebuilt_font {
+    name: "SourceSans3-Light.ttf",
+    src: "SourceSans3-Light.ttf",
+    product_specific: true,
+    licenses: ["vendor_cobogos_fonts_license"],
+}
+
+prebuilt_font {
+    name: "SourceSans3-Regular.ttf",
+    src: "SourceSans3-Regular.ttf",
+    product_specific: true,
+    licenses: ["vendor_cobogos_fonts_license"],
+}
+
+prebuilt_font {
+    name: "SourceSans3-Semibold.ttf",
+    src: "SourceSans3-Semibold.ttf",
+    product_specific: true,
+    licenses: ["vendor_cobogos_fonts_license"],
+}
+
+prebuilt_etc {
+    name: "cobogos_fonts_customization",
+    src: "fonts_customization.xml",
+    filename: "fonts_customization.xml",
+    product_specific: true,
+    overrides: ["fonts_customization.xml"],
+}
