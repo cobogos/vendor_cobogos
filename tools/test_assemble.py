@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import pathlib
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as xml
 
@@ -45,6 +46,32 @@ class Assemble(unittest.TestCase):
             manifest = xml.fromstring(assemble.overlay("permissions", "com.example", choice, "Styles")["AndroidManifest.xml"].encode())
             self.assertEqual(manifest[0].get(name), "Styles")
         self.assertIsNone(xml.fromstring(assemble.overlay("settings", "com.example")["AndroidManifest.xml"].encode())[0].get(name))
+
+    def test_the_title_of_settings_is_in_lower_case_in_every_language(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for language, name in {"values": "Settings", "values-pt-rBR": '"Configurações"', "values-xx": None}.items():
+                path = pathlib.Path(folder, "res", language, "strings.xml")
+                path.parent.mkdir(parents=True)
+                path.write_text(f'<resources><string name="settings_label" msgid="1">{name}</string></resources>' if name else "<resources/>")
+            files = assemble.titles(pathlib.Path(folder))
+        found = {name: xml.fromstring(content.encode())[0].text for name, content in files.items()}
+        self.assertEqual(found, {"values/brise_title.xml": "settings", "values-pt-rBR/brise_title.xml": "configurações"})
+
+    def test_a_screen_arrives_as_the_other_leaves(self):
+        name = "{http://schemas.android.com/apk/res/android}"
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder, "res/values/brise_tokens.xml")
+            path.parent.mkdir(parents=True)
+            path.write_text('<resources><integer name="brise_motion_duration_turnstile">320</integer><item name="brise_motion_turnstile_angle">60</item></resources>')
+            arriving, leaving = [xml.fromstring(assemble.turnstile(pathlib.Path(folder), arrives).encode())[0] for arrives in (True, False)]
+        self.assertEqual([arriving.get(f"{name}{end}XScale") for end in ("from", "to")], ["0.500", "1"])
+        self.assertEqual([leaving.get(f"{name}{end}XScale") for end in ("from", "to")], ["1", "0.500"])
+        self.assertEqual(arriving.get(f"{name}duration"), "320")
+
+    def test_an_icon_of_settings_takes_the_color_of_its_text(self):
+        drawing = '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:viewportHeight="24">\n</vector>'
+        tint = xml.fromstring(assemble.in_text_color(drawing)).get("{http://schemas.android.com/apk/res/android}tint")
+        self.assertEqual(tint, "?android:attr/textColorPrimary")
 
     def test_the_factory_look_is_always_on(self):
         manifest = xml.fromstring(assemble.overlay("settings", "com.android.settings")["AndroidManifest.xml"].encode())

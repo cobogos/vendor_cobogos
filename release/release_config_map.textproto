@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: The CobogOS contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# The build finds this file by its place: vendor/*/release. It adds to the release of LineageOS.
+default_containers: "product"
+default_containers: "system"
+default_containers: "system_ext"
+default_containers: "vendor"
+
+release_config {
+    name: "cp2a"
+    flag_value_files: "release_configs/cp2a.textproto"
+}

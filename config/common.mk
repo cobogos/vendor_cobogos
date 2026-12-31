@@ -16,6 +16,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.cobogos.version=0.1
 
+# Brise has no blur: what is behind a surface is covered or darkened. Apps are told that there is none.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.surface_flinger.supports_background_blur=0 \
+    persist.sysui.disableBlur=true
+
 # Changes to resources that no runtime overlay may reach.
 PRODUCT_PACKAGE_OVERLAYS += vendor/cobogos/overlay/static
 PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += vendor/cobogos/overlay/static

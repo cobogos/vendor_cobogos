@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: The CobogOS contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: "cp2a"
+aconfig_value_sets: "aconfig_value_set-cobogos-cp2a"
+values: [
+    {
+        name: "RELEASE_ACONFIG_VALUE_SETS"
+        value: "aconfig_value_set-cobogos-cp2a"
+    }
+]

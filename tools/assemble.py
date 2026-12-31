@@ -12,6 +12,8 @@ cobogos repository. What this writes is never edited by hand.
 
 import argparse
 import json
+import math
+import re
 import shutil
 import subprocess
 import sys
@@ -87,6 +89,85 @@ def fonts():
     return HEADER + "\n".join([*lines, "</fonts-modification>"]) + "\n"
 
 
+# The apps that read the Brise Tokens by name, so that their overlays carry those too.
+FORKED = {"systemui", "settings"}
+
+
+# The Brise icon that takes the place of each icon on the first screen of Settings.
+SETTINGS_ICONS = {
+    "ic_settings_wireless_filled": "network", "ic_devices_other_filled": "devices", "ic_apps_filled": "apps",
+    "ic_notifications_filled": "bell", "ic_volume_up_filled": "sound", "ic_settings_display_filled": "display",
+    "ic_settings_wallpaper_filled": "photo", "ic_storage_filled": "storage", "ic_settings_battery_filled": "battery",
+    "ic_settings_system_dashboard_filled": "system", "ic_settings_about_device_filled": "about",
+    "ic_settings_safety_center_filled": "security", "ic_settings_security_filled": "lock",
+    "ic_settings_privacy_filled": "privacy", "ic_settings_location_filled": "location",
+    "ic_settings_passwords_filled": "accounts", "ic_settings_accounts_and_backup_filled": "accounts",
+    "ic_settings_emergency_filled": "emergency", "ic_settings_accessibility_filled": "accessibility",
+    "ic_help_filled": "help", "ic_account_child_invert": "contact", "ic_homepage_search": "search",
+}
+
+
+def titles(settings):
+    """Return {file name: content}: the name of Settings in every language, in lower case, as Brise writes a title."""
+    out = {}
+    for path in sorted(settings.glob("res/values*/strings.xml")):
+        found = re.search(r'<string name="settings_label"[^>]*>"?([^<"]+)"?</string>', path.read_text(encoding="utf-8"))
+        if found:
+            out[f"{path.parent.name}/brise_title.xml"] = HEADER + f"""<resources>
+    <string name="brise_settings_title" translatable="false">{found[1].lower()}</string>
+</resources>
+"""
+    return out
+
+
+# The motions of Android between two screens or two apps, and whether that screen arrives or leaves.
+# Home is absent: its Tiles arrive and leave by themselves.
+SCREENS = {
+    "activity_open_enter": True, "activity_open_exit": False, "activity_close_enter": True, "activity_close_exit": False,
+    "task_open_enter": True, "task_open_exit": False, "task_close_enter": True, "task_close_exit": False,
+    "wallpaper_close_enter": True, "wallpaper_open_exit": False,
+}
+
+
+def turnstile(tokens, arrives):
+    """The Turnstile (docs/brise/motion.md) of a whole window, which Android can only stretch, not turn in depth.
+
+    A door hinged on the left, seen from the front, is as wide as the cosine of its angle."""
+    root = xml.parse(tokens / "res/values/brise_tokens.xml").getroot()
+    value = {item.get("name"): item.text for item in root}
+    turned = f"{math.cos(math.radians(float(value['brise_motion_turnstile_angle']))):.3f}"
+    begin, end = ((turned, "0"), ("1", "1")) if arrives else (("1", "1"), (turned, "0"))
+    both = f"""android:fillEnabled="true"
+        android:fillBefore="true"
+        android:fillAfter="true"
+        android:interpolator="@interpolator/brise_motion_easing_standard"
+        android:duration="{value['brise_motion_duration_turnstile']}" />"""
+    return HEADER + f"""<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false"
+    android:zAdjustment="{'top' if arrives else 'normal'}">
+
+    <scale
+        android:fromXScale="{begin[0]}"
+        android:toXScale="{end[0]}"
+        android:fromYScale="1"
+        android:toYScale="1"
+        android:pivotX="0"
+        android:pivotY="50%"
+        {both}
+
+    <alpha
+        android:fromAlpha="{begin[1]}"
+        android:toAlpha="{end[1]}"
+        {both}
+</set>
+"""
+
+
+def in_text_color(drawable):
+    """A Brise icon that takes the color of the text beside it."""
+    return drawable.replace('android:viewportHeight="24">', 'android:viewportHeight="24"\n    android:tint="?android:attr/textColorPrimary">')
+
+
 def module_name(app, choice=""):
     return "CobogosOverlay" + "".join(part.capitalize() for part in [app, *choice.split("_")])
 
@@ -113,7 +194,7 @@ def overlay(app, target, choice="", overlayable=None):
     }
 
 
-def texts(cobogos):
+def texts(cobogos, tree):
     """Return {path in this repository: content} of all that is generated as text."""
     home = json.loads((cobogos / "home/permissions.json").read_text(encoding="utf-8"))
     files = {
@@ -121,6 +202,18 @@ def texts(cobogos):
         "home/default-permissions.xml": default_grants(home),
         "fonts/fonts_customization.xml": fonts(),
     }
+    tokens = cobogos / "brise/xml"
+    files |= {f"brise/res/{path.relative_to(tokens / 'res')}": path.read_text(encoding="utf-8") for path in sorted((tokens / "res").rglob("*.xml"))}
+    for theirs, ours in SETTINGS_ICONS.items():
+        drawing = (tokens / f"res/drawable/brise_icon_{ours}.xml").read_text(encoding="utf-8")
+        files[f"overlay/static/packages/apps/Settings/res/drawable/{theirs}.xml"] = in_text_color(drawing)
+    settings = "overlay/static/packages/apps/Settings/res"
+    files[f"{settings}/values/brise_tokens.xml"] = (tokens / "res/values/brise_tokens.xml").read_text(encoding="utf-8")
+    files |= {f"{settings}/{name}": content for name, content in titles(tree / "packages/apps/Settings").items()}
+    framework = "overlay/static/frameworks/base/core/res/res"
+    easing = "interpolator/brise_motion_easing_standard.xml"
+    files[f"{framework}/{easing}"] = (tokens / "res" / easing).read_text(encoding="utf-8")
+    files |= {f"{framework}/anim/{name}.xml": turnstile(tokens, arrives) for name, arrives in SCREENS.items()}
     platform = cobogos / "brise/platform"
     modules = []
     for app, group in json.loads((platform / "roles.json").read_text(encoding="utf-8"))["shapes"].items():
@@ -130,6 +223,8 @@ def texts(cobogos):
             modules.append(module_name(app, choice))
             files |= {f"{folder}/{name}": content for name, content in overlay(app, group["package"], choice, group.get("overlayable")).items()}
             files |= {f"{folder}/{path.relative_to(source)}": path.read_text(encoding="utf-8") for path in sorted((source / "res").rglob("*.xml"))}
+            if choice and app in FORKED:
+                files[f"{folder}/res/values/brise_tokens.xml"] = (tokens / "overlays" / choice / "res/values/brise_tokens.xml").read_text(encoding="utf-8")
     files["config/overlays.mk"] = "# Generated by tools/assemble.py. Do not edit.\n\nPRODUCT_PACKAGES += \\\n" + " \\\n".join(f"    {name}" for name in modules) + "\n"
     return files
 
@@ -152,7 +247,8 @@ def main():
     wrong = misfiled(home, levels)
     if wrong:
         sys.exit(f"home/permissions.json has in the wrong list, privileged or signature: {', '.join(wrong)}")
-    for name, content in texts(cobogos).items():
+    shutil.rmtree(HERE / "brise/res", ignore_errors=True)
+    for name, content in texts(cobogos, args.tree).items():
         path = HERE / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")

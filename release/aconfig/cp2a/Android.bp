@@ -1,0 +1,10 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// The options of Android that CobogOS sets, one directory per package of options.
+aconfig_value_set {
+    name: "aconfig_value_set-cobogos-cp2a",
+    srcs: [
+        "*/Android.bp",
+    ],
+}

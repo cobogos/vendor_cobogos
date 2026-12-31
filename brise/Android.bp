@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// The Brise Tokens and the Brise icons as Android resources, for the forked apps of the system.
+// res/ is written by tools/assemble.py from the cobogos repository.
+android_library {
+    name: "BriseResources",
+    sdk_version: "current",
+    min_sdk_version: "31",
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+}

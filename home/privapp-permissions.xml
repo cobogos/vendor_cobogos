@@ -6,6 +6,7 @@
         <permission name="android.permission.MODIFY_DAY_NIGHT_MODE" />
         <permission name="android.permission.REAL_GET_TASKS" />
         <permission name="android.permission.START_TASKS_FROM_RECENTS" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
     </privapp-permissions>
     <signature-permissions package="org.cobogos.home">
         <permission name="android.permission.MANAGE_ACTIVITY_TASKS" />

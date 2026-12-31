@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: The CobogOS contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Lists are flat in Brise. With this on, Settings draws each group of rows as a card.
+flag_value {
+  package: "com.android.settingslib.widget.theme.flags"
+  name: "is_expressive_design_enabled"
+  state: DISABLED
+  permission: READ_ONLY
+}

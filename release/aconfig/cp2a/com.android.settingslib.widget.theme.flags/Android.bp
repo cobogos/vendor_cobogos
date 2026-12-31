@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+aconfig_values {
+    name: "aconfig-values-cobogos-cp2a-com.android.settingslib.widget.theme.flags-all",
+    package: "com.android.settingslib.widget.theme.flags",
+    srcs: ["*_flag_values.textproto"],
+}
