@@ -39,6 +39,13 @@ class Assemble(unittest.TestCase):
         self.assertIsNone(manifest[0].get("{http://schemas.android.com/apk/res/android}isStatic"))
         self.assertIn('name: "CobogosOverlaySystemuiCornerSoft"', files["Android.bp"])
 
+    def test_an_overlay_names_the_group_of_resources_its_app_opens(self):
+        name = "{http://schemas.android.com/apk/res/android}targetName"
+        for choice in ("", "corner_soft"):
+            manifest = xml.fromstring(assemble.overlay("permissions", "com.example", choice, "Styles")["AndroidManifest.xml"].encode())
+            self.assertEqual(manifest[0].get(name), "Styles")
+        self.assertIsNone(xml.fromstring(assemble.overlay("settings", "com.example")["AndroidManifest.xml"].encode())[0].get(name))
+
     def test_the_factory_look_is_always_on(self):
         manifest = xml.fromstring(assemble.overlay("settings", "com.android.settings")["AndroidManifest.xml"].encode())
         self.assertEqual(manifest.get("package"), "org.cobogos.overlay.settings")
