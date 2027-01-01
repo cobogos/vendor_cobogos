@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: The CobogOS contributors
 # SPDX-License-Identifier: Apache-2.0
+import io
 import pathlib
 import re
 import sys
@@ -20,8 +21,25 @@ class Assemble(unittest.TestCase):
         grants = xml.fromstring(assemble.default_grants(HOME).encode())
         self.assertEqual([p.get("name") for p in grants.iter("permission")], ["G"])
 
+    def test_an_app_that_asks_for_nothing_of_the_system_has_no_allowlist(self):
+        self.assertEqual(set(assemble.permission_files("home", HOME)), {"home/default-permissions.xml", "home/privapp-permissions.xml"})
+        self.assertEqual(set(assemble.permission_files("clock", {"package": "c", "granted": {"G": "why"}})), {"clock/default-permissions.xml"})
+
+    def test_every_app_is_in_the_image_and_takes_the_place_of_one(self):
+        packages = (assemble.HERE / "config/common.mk").read_text(encoding="utf-8")
+        for app in assemble.APPS:
+            module = (assemble.HERE / app / "Android.bp").read_text(encoding="utf-8")
+            self.assertIn(f'name: "Cobogos{app.capitalize()}"', module)
+            self.assertIn("overrides:", module)
+            self.assertIn(f"    Cobogos{app.capitalize()} ", packages)
+
     def test_a_permission_left_undeclared_is_found(self):
         self.assertEqual(assemble.undeclared(HOME, ["P", "X", "INTERNET"], ["P", "S", "X"]), ["X"])
+
+    def test_a_permission_for_an_older_android_is_not_one_of_the_image(self):
+        manifest = io.StringIO('<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+                               '<uses-permission android:name="A" /><uses-permission android:name="B" android:maxSdkVersion="32" /></manifest>')
+        self.assertEqual(assemble.requested(manifest), ["A"])
 
     def test_a_permission_in_the_wrong_list_is_found(self):
         levels = {"P": ["signature", "privileged"], "S": ["signature", "recents"]}
@@ -163,6 +181,38 @@ class Assemble(unittest.TestCase):
         parts = ("IconFrame", "Icon", "TextFrame", "TextFrameTitle", "TextFrameSummary")
         self.assertLessEqual({f"expressivePreference{part}Style" for part in parts}, named)
         self.assertLessEqual({"cardPreferenceStyle", "slicePreferenceStyle", "seekBarPreferenceStyle", "preferenceFragmentCompatStyle"}, named)
+
+    def test_a_row_of_settings_keeps_its_margin(self):
+        # The list reads the margin from the background, and the rows of the Internet page of setup touched the edges.
+        folder = assemble.HERE / "overlay/static/packages/apps/Settings/res/drawable-v36"
+        rows = sorted(folder.glob("settingslib_round_background*.xml"))
+        self.assertEqual(len(rows), 4)
+        for row in rows:
+            for side in ("Start", "End"):
+                self.assertEqual(xml.parse(row).getroot().get("{http://schemas.android.com/apk/res/android}padding" + side), "@dimen/brise_space_6", row.name)
+
+    def test_the_pages_of_setup_fill_a_button_with_the_accent_and_ask_for_no_typeface_of_google(self):
+        # The library ignores the color a page gives to a button, and "Next" was pale and in another typeface.
+        root = xml.fromstring(assemble.material(assemble.HERE / "brise").encode())
+        styles = {style.get("name"): {item.get("name"): item.text for item in style} for style in root.iter("style")}
+        # The outlined button of the library comes from the text button, and was still a pill.
+        for button in ("Widget.Material3.Button", "Widget.Material3.Button.TextButton"):
+            self.assertEqual("@*android:dimen/config_buttonCornerRadius", styles[button]["cornerRadius"])
+        button = {item.get("name"): item.text for item in root.find("style[@name='ThemeOverlay.Material3.Button']")}
+        self.assertEqual(button["colorContainer"], "@*android:color/system_primary_container_dark")
+        self.assertEqual(button["colorOnContainer"], "@*android:color/system_on_primary_container_dark")
+        self.assertEqual({item.text for item in root.iter("string")}, {"source-sans-3"})
+
+    def test_the_navigation_is_drawn_on_the_screen(self):
+        # Buttons are the default, and without this the emulator drew none.
+        path = assemble.HERE / "overlay/static/frameworks/base/core/res/res/values/navigation.xml"
+        self.assertEqual(xml.parse(path).getroot().find("bool[@name='config_showNavigationBar']").text, "true")
+
+    def test_the_home_button_is_the_mark_and_takes_the_color_of_the_bar(self):
+        for name, drawing in assemble.NAVIGATION.items():
+            self.assertIn("?attr/singleToneColor", assemble.navigation(*drawing, mirrored=False), name)
+        self.assertEqual(assemble.NAVIGATION["ic_sysbar_home"], assemble.NAVIGATION["ic_sysbar_home_quick_step"])
+        self.assertIn("M0,0h96v44H0z", assemble.NAVIGATION["ic_sysbar_home"][1])
 
     def test_the_factory_look_is_always_on(self):
         manifest = xml.fromstring(assemble.overlay("settings", "com.android.settings")["AndroidManifest.xml"].encode())

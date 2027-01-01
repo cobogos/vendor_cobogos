@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-FileCopyrightText: The CobogOS contributors
      SPDX-License-Identifier: Apache-2.0 -->
-<!-- A row of the first screen has nothing behind it, and lights up when pressed. -->
+<!-- A row of the first screen has nothing behind it, and lights up when pressed.
+     The list takes the margin of the row from here. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="?android:attr/colorControlHighlight">
+    android:color="?android:attr/colorControlHighlight"
+    android:paddingStart="@dimen/brise_space_6"
+    android:paddingEnd="@dimen/brise_space_6">
     <item android:id="@android:id/mask">
         <color android:color="@android:color/white" />
     </item>

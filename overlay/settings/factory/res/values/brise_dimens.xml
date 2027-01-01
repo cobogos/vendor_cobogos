@@ -30,4 +30,8 @@
     <dimen name="settingslib_preference_corner_radius">12dp</dimen>
     <dimen name="settingslib_switch_bar_radius">8dp</dimen>
     <dimen name="setup_design_items_group_corner_radius">12dp</dimen>
+    <dimen name="sud_footer_bar_button_radius_material_you">8dp</dimen>
+    <dimen name="sud_glif_button_corner_radius">8dp</dimen>
+    <dimen name="sud_glif_expressive_footer_button_radius">8dp</dimen>
+    <dimen name="sud_glif_v3_button_corner_radius">8dp</dimen>
 </resources>

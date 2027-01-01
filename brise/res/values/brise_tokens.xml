@@ -122,6 +122,7 @@
     <item name="brise_tile_receded" type="dimen" format="float">0.4</item>
     <item name="brise_tile_lift" type="dimen" format="float">1.03</item>
     <item name="brise_tile_opacity" type="dimen" format="float">0.85</item>
+    <item name="brise_tile_opacity_inside" type="dimen" format="float">0.5</item>
     <item name="brise_tile_scrim" type="dimen" format="float">0.55</item>
     <item name="brise_tile_scrim_full_at" type="dimen" format="float">0.7</item>
     <integer name="brise_motion_duration_tilt">120</integer>
