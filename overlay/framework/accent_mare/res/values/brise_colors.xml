@@ -33,7 +33,11 @@
     <color name="system_theme_notif_dark">#FF00728F</color>
     <color name="system_notification_accent_color">#FF00728F</color>
     <color name="system_primary_fixed">#FF00728F</color>
+    <color name="system_primary_fixed_light">#FF00728F</color>
+    <color name="system_primary_fixed_dark">#FF00728F</color>
     <color name="system_primary_fixed_dim">#FF00728F</color>
+    <color name="system_primary_fixed_dim_light">#FF00728F</color>
+    <color name="system_primary_fixed_dim_dark">#FF00728F</color>
     <color name="system_accent1_200">#FF368EA4</color>
     <color name="system_accent1_200_light">#FF368EA4</color>
     <color name="system_accent1_200_dark">#FF368EA4</color>
