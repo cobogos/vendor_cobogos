@@ -35,14 +35,32 @@ A product here inherits one of LineageOS whole, then `config/common.mk`, which a
 | `config/overlays.mk` | The list of generated overlays | `assemble.py` |
 | `home/` | `Android.bp`, by hand; the APK, its commit, and its permission lists | `assemble.py`. The APK and `COMMIT` are not in Git. |
 | `overlay/CobogosDefaultsOverlay/` | Type and defaults of the whole system: dark theme, three buttons, Home as multitasking | Hand |
+| `overlay/CobogosPrivacyOverlay/` | Turns off the sending of usage data to the servers of LineageOS, which LineageOS has on. `assemble.py` takes the option out of the setup wizard and of Settings. | Hand |
 | `overlay/framework/`, `systemui/`, `settings/`, `permissions/` | `factory/` is the look the system starts with. Each other directory is one Accent or Corner Style. | `assemble.py` |
-| `overlay/static/` | Resources changed when the image is built: the Quick Controls, the look of Settings, and the motion between screens | Hand, except the tokens, the icons, and `brise_title.xml` of Settings, and the motions, by `assemble.py` |
+| `overlay/static/` | Resources changed when the image is built: the Quick Controls, the look of Settings, the brand in the setup wizard, and the motion between screens | Hand, except the tokens, the icons, and `brise_title.xml` of Settings, the motions, the pages of LineageOS without usage data, and the drawings of the wizard, by `assemble.py` |
 | `brise/` | The Brise Tokens and the icons as an Android library, `BriseResources`, for the apps of Android that CobogOS changes | `res/` by `assemble.py`, the rest by hand |
 | `release/` | Options of Android with a value of ours. The build finds it by its place. | Hand |
+| `wallpapers/` | The wallpapers, as a package the picker of Android reads. The first of the list is the default. | The pictures and the list by `assemble.py`, the rest by hand |
 | `bootanimation/` | The boot animation | Copied by `assemble.py` |
 | `fonts/` | Source Sans 3, under the SIL Open Font License, and the list that gives it to every family Android's apps ask for | `assemble.py`, except `Android.bp` |
 | `replaced.find-ignore` | The manifest copies it into the directory of a LineageOS module that one of ours replaces, so that the build does not read that directory | Hand |
 | `tools/` | `assemble.py` and the tests; in `build/`, the scripts that build and start an image | Hand |
+
+## What is changed, surface by surface
+
+All of it is in `overlay/static/`, written by `tools/assemble.py`. The second column is the name there.
+
+| Surface | Made by | What it does |
+|---|---|---|
+| Buttons of every dialog | `DIALOGS`, `dialog_buttons` | The confirming one is filled, the others are outlined, side by side and of the same width. Three layouts of Android draw them, and each is replaced. |
+| Toggles | `TOGGLES`, `toggle` | The toggle of Brise in Android and in the apps listed. Apps built apart from the platform cannot follow the Corner Style, and have the one of the factory. |
+| Status bar icons | `status_icons`, `STATUS_ICONS` | Each drawing of Android is replaced by the one of Brise with its meaning, in SystemUI and in SettingsLib. The battery and the clock are code, in the fork of `frameworks/base`. |
+| Volume | `VOLUME_ICONS` | The icons. The slider is code, in the same fork. |
+| Power menu | `power_menu.xml` and its two layouts, by hand | Its actions as Tiles |
+| First-run setup | `WIZARD_TITLES`, `WIZARD_MOTIONS`, `welcome`, `picture` | The titles, the motion between pages, the mark, and the drawing of the theme page. `page.xml`, by hand, keeps the title below the back button. |
+| Pages of Settings made for Google's expressive design | `brise_expressive.xml` of Settings, by hand | The image has that design off. The page of languages asks for its styles all the same, and closed Settings without them. |
+| Settings that send usage data | `without_statistics` | They are cut out of the pages of LineageOS, and assembling fails if the text to cut is no longer there |
+| Wallpapers | `WALLPAPERS`, `wallpaper_list` | A package with no code, `CobogosWallpapers`, which the picker of Android finds by its receiver. The default is also copied as a file, and `ro.config.wallpaper` points to it. |
 
 ## Building
 
@@ -79,6 +97,8 @@ An image built with them started on the emulator. The [full guide](https://githu
 | A resource of another app, in every image | An overlay beside the others. If the app only allows some resources to be changed while running, use `overlay/static/`. |
 | An option of Android (`aconfig`) | A directory in `release/aconfig/cp2a/` named after the package of the option, like the one there |
 | The motion between two screens or two apps | Its duration, angle, and easing are Brise Tokens in `cobogos`. Which motions of Android take it: `SCREENS` in `tools/assemble.py`. |
+| A wallpaper | The files in `brand/wallpapers/` of `cobogos`, and `WALLPAPERS` in `tools/assemble.py`. The first of the list is the first the picker shows; the default is the file `config/common.mk` copies. |
+| An icon of the status bar | The drawing, in `cobogos`. Which of theirs it replaces: `STATUS_ICONS` in `tools/assemble.py`. |
 | An icon of the first screen of Settings | `SETTINGS_ICONS` in `tools/assemble.py`, which gives each of theirs a Brise icon |
 | A file that LineageOS already installs | Give our module the same name, and hide theirs through the manifest, as `fonts/` does. Two modules may not install one file. |
 

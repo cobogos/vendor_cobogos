@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- LineageOS sends its servers an identifier, the model, the version, the country, and the carrier. -->
+    <bool name="def_stats_collection">false</bool>
+</resources>

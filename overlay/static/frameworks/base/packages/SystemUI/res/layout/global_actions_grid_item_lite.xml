@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- An action of the power menu, drawn as a Quick Control. The ids and the class are those of Android. -->
+<com.android.systemui.globalactions.GlobalActionsItem
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/global_actions_button_size"
+    android:layout_height="@dimen/global_actions_button_size"
+    android:background="@drawable/global_actions_lite_button"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/brise_space_1"
+    android:stateListAnimator="@anim/control_state_list_animator">
+
+    <ImageView
+        android:id="@*android:id/icon"
+        android:layout_width="@dimen/brise_size_icon"
+        android:layout_height="@dimen/brise_size_icon"
+        android:layout_marginBottom="@dimen/brise_space_1"
+        android:scaleType="centerInside"
+        android:tint="@color/materialColorOnSurface" />
+
+    <TextView
+        android:id="@*android:id/message"
+        style="@style/Brise.Type.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="marquee"
+        android:gravity="center"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:singleLine="true"
+        android:textColor="@color/materialColorOnSurface" />
+</com.android.systemui.globalactions.GlobalActionsItem>

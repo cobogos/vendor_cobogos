@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- A page of the setup wizard as Brise draws a page: a title in the Pivot role at the left, with no icon over it. -->
+<resources>
+    <dimen name="sud_glif_icon_max_height_material_you">0dp</dimen>
+    <dimen name="sud_glif_expressive_icon_size">0dp</dimen>
+    <dimen name="sud_glif_expressive_header_title_size">26sp</dimen>
+    <dimen name="sud_glif_expressive_header_title_line_height">30sp</dimen>
+    <!-- The icon held the title below the back button. Without it, this does: 24dp of upstream, and 40dp more. -->
+    <dimen name="sud_glif_header_title_margin_top_material_you">64dp</dimen>
+
+    <style name="SudGlifHeaderTitleExpressive" parent="SudGlifHeaderTitleMaterialYou">
+        <item name="android:lineHeight">@dimen/sud_glif_expressive_header_title_line_height</item>
+        <item name="android:textSize">@dimen/sud_glif_expressive_header_title_size</item>
+        <item name="android:textFontWeight">300</item>
+        <item name="fontFamily">source-sans-3</item>
+        <item name="android:fontFamily">source-sans-3</item>
+        <item name="android:hyphenationFrequency">normal</item>
+    </style>
+</resources>

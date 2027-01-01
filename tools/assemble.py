@@ -107,17 +107,80 @@ SETTINGS_ICONS = {
 }
 
 
-def titles(settings):
-    """Return {file name: content}: the name of Settings in every language, in lower case, as Brise writes a title."""
+# The Brise icon that takes the place of each icon of the volume panel.
+VOLUME_ICONS = {
+    "ic_volume_ringer": "bell", "ic_volume_ringer_mute": "belloff", "ic_volume_ringer_vibrate": "vibrate",
+    "ic_volume_media": "music", "ic_volume_media_mute": "mute", "ic_volume_media_bt": "bluetooth", "ic_volume_media_bt_mute": "mute",
+    "ic_volume_bt_sco": "bluetooth", "ic_volume_alarm": "clock", "ic_volume_alarm_mute": "mute", "ic_volume_system": "sound",
+    "ic_volume_system_mute": "mute", "ic_volume_voice_chat": "phone", "ic_volume_voice_chat_mute": "mute", "ic_volume_accessibility": "accessibility",
+}
+
+
+# The icons of the status bar that have no levels: Android's name, and ours.
+STATUS_ICONS = {
+    "airplane_mode": "airplane", "alarm": "alarm", "alarm_dim": "alarmdim", "branded_vpn": "vpn", "cast": "cast", "connected_display": "display",
+    "data_bluetooth_connected": "bluetooth", "data_saver": "datasaver", "dnd": "dnd", "ethernet": "ethernet0", "ethernet_fully": "ethernet",
+    "firewall": "firewall", "headset": "headset", "headset_mic": "headsetmic", "hotspot": "hotspot", "no_internet_branded_vpn": "vpnerror",
+    "no_internet_vpn_ic": "vpnerror", "ringer_silent": "silent", "ringer_vibrate": "vibrate", "roaming": "roaming", "rotate_landscape": "landscape",
+    "rotate_portrait": "portrait", "screen_record": "record", "screen_record_1": "record1", "screen_record_2": "record2",
+    "screen_record_3": "record3", "sensors_off": "sensorsoff", "tty_mode": "tty", "vpn_ic": "vpn",
+} | {f"data_bluetooth_connected_battery_{level}": "bluetooth" for level in range(10)}
+
+
+def status_icons():
+    """Return {path of an icon of Android: (ours, its size)}, for the icons of the status bar.
+
+    Android keeps two sets of signal icons, and a flag chooses one. Both are replaced. Its bars go
+    to 4 or to 5, and ours to 4; its older
+    Wi-Fi goes to 4, and ours to 3: the strongest are both whole."""
+    framework, library, bar = (f"frameworks/base/{path}/res/drawable" for path in ("core/res", "packages/SettingsLib", "packages/SystemUI"))
     out = {}
-    for path in sorted(settings.glob("res/values*/strings.xml")):
-        found = re.search(r'<string name="settings_label"[^>]*>"?([^<"]+)"?</string>', path.read_text(encoding="utf-8"))
-        if found:
-            out[f"{path.parent.name}/brise_title.xml"] = HEADER + f"""<resources>
-    <string name="brise_settings_title" translatable="false">{found[1].lower()}</string>
-</resources>
-"""
+    for level in range(5):
+        wifi = min(level, 3)
+        out[f"{framework}/ic_wifi_signal_{level}"] = (f"wifi{wifi}", 24)
+        if level == wifi:
+            out[f"{library}/ic_wifi_{level}"] = (f"wifi{wifi}", 16)
+            out[f"{library}/ic_wifi_{level}_error"] = (f"wifi{wifi}error", 16)
+        out[f"{library}/ic_no_internet_wifi_signal_{level}"] = (f"wifi{wifi}error", 24)
+    for most in (4, 5):
+        for level in range(most + 1):
+            ours = min(level, 4)
+            out[f"{framework}/ic_signal_cellular_{level}_{most}_bar"] = (f"signal{ours}", 24)
+            out[f"{library}/ic_mobile_{level}_{most}_bar"] = (f"signal{ours}", 16)
+            out[f"{library}/ic_mobile_{level}_{most}_bar_error"] = (f"signal{min(level, 3)}error", 16)
+    for theirs, ours in STATUS_ICONS.items():
+        out[f"{bar}/stat_sys_{theirs}"] = (ours, 8 if ours == "roaming" else 16)
     return out
+
+
+def sized(drawable, size):
+    """The same drawing, asking for another size on screen."""
+    return drawable.replace('android:width="16dp"', f'android:width="{size}dp"').replace('android:height="16dp"', f'android:height="{size}dp"')
+
+
+def titles(app, names, renamed=None):
+    """Return {file name: content}: names of an app in every language, in lower case, as Brise writes a title.
+
+    A word in capitals, such as SIM, stays so."""
+    out = {}
+    for path in sorted(app.glob("res/values*/strings.xml")):
+        text = path.read_text(encoding="utf-8")
+        found = {name: re.search(rf'<string name="{name}"[^>]*>"?([^<"]+)"?</string>', text) for name in names}
+        lines = []
+        for name, match in found.items():
+            if match:
+                title = " ".join(word if word.isupper() and len(word) > 1 else word.lower() for word in match[1].split(" "))
+                lines.append(f'    <string name="{(renamed or {}).get(name, name)}"{" translatable=\"false\"" if renamed else ""}>{title}</string>')
+        if lines:
+            out[f"{path.parent.name}/brise_title.xml"] = HEADER + "\n".join(["<resources>", *lines, "</resources>"]) + "\n"
+    return out
+
+
+# The titles of the setup wizard. The one that greets has the name of the system, and keeps its capitals.
+WIZARD_TITLES = ["setup_navigation", "setup_theme", "intro_restore_title", "device_information", "setup_location", "setup_sim_missing", "setup_locale", "setup_datetime"]
+WIZARD_MOTIONS = {f"shared_x_axis_activity_{way}_{end}{dynamic}": end == "enter" for way in ("open", "close") for end in ("enter", "exit")
+                  for dynamic in (("", "_dynamic_color") if end == "enter" else ("",))} | {
+    "sud_slide_next_in": True, "sud_slide_next_out": False, "sud_slide_back_in": True, "sud_slide_back_out": False}
 
 
 # The motions of Android between two screens or two apps, and whether that screen arrives or leaves.
@@ -163,9 +226,292 @@ def turnstile(tokens, arrives):
 """
 
 
-def in_text_color(drawable):
+def in_text_color(drawable, color="?android:attr/textColorPrimary"):
     """A Brise icon that takes the color of the text beside it."""
-    return drawable.replace('android:viewportHeight="24">', 'android:viewportHeight="24"\n    android:tint="?android:attr/textColorPrimary">')
+    return drawable.replace('android:viewportHeight="24">', f'android:viewportHeight="24"\n    android:tint="{color}">')
+
+
+def cut(text, pattern, name):
+    """[text] without the one place [pattern] matches. If LineageOS changed it, assembling stops here."""
+    left, count = re.subn(pattern, "", text, flags=re.DOTALL)
+    if count != 1:
+        raise ValueError(f"{name}: expected one place to cut, found {count}")
+    return left
+
+
+def without_statistics(tree):
+    """Return {path: content}: the pages of LineageOS without the sending of usage data to its servers.
+
+    Taken from the tree each time, so that whatever else LineageOS changes in them is kept."""
+    parts, wizard = "packages/apps/LineageParts/res", "packages/apps/SetupWizard/app/src/main/res"
+    read = lambda name: (tree / name).read_text(encoding="utf-8")
+    out = {}
+    for name, pattern in (("xml/trust_preferences.xml", r"\s*<lineageos\.preference\.LineagePartsPreference\s+android:key=\"lineagestats\"\s*/>"),
+                          ("xml/parts_catalog.xml", r"\s*<part android:key=\"lineagestats\"[^>]*/>")):
+        out[f"{parts}/{name}"] = cut(read(f"{parts}/{name}"), pattern, name)
+    for name in ("raw/lineage_wizard_script.xml", "raw/wizard_script.xml"):
+        script = read(f"{wizard}/{name}")
+        page = re.search(r'<WizardAction\s+id="lineage_settings".*?<result wizard:action="(\w+)" />', script, re.DOTALL)
+        if not page:
+            raise ValueError(f"{name}: the page of LineageOS features is gone")
+        script = cut(script, r'\s*<WizardAction\s+id="lineage_settings".*?</WizardAction>', name)
+        out[f"{wizard}/{name}"] = script.replace('wizard:action="lineage_settings"', f'wizard:action="{page[1]}"')
+    return {f"overlay/static/{name}": content.replace("?>\n", "?>\n<!-- Generated by tools/assemble.py. Do not edit. -->\n", 1) for name, content in out.items()}
+
+
+# Who draws a dialog: its resources, its file, its bar, its padding, its names for the ids of Android, and its radius.
+DIALOGS = {
+    "frameworks/base/core/res/res": ("alert_dialog_button_bar_material", "com.android.internal.widget.ButtonBarLayout", True, "@+id/", "@+id/", "@dimen/config_buttonCornerRadius"),
+    "frameworks/base/packages/SystemUI/res": ("alert_dialog_button_bar_systemui", "com.android.internal.widget.ButtonBarLayout", False, "@*android:id/", "@android:id/", "@dimen/brise_radius_control"),
+    "packages/apps/Settings/res": ("abc_alert_dialog_button_bar_material", "androidx.appcompat.widget.ButtonBarLayout", True, "@+id/", "@android:id/", "@dimen/brise_radius_control"),
+}
+
+
+def dialog_buttons(tokens, layout, bar, padded, panel, button, radius):
+    """The actions of a dialog (docs/brise/components.md), for one of the three places Android draws them in.
+
+    They share the row. Android puts them one above the other when their names do not fit."""
+    value = {item.get("name"): item.text for item in xml.parse(tokens / "res/values/brise_tokens.xml").getroot()}
+    framework = "@color/" if "internal" in bar and padded else "@*android:color/"
+    # The attributes of AppCompat have no prefix, like those of the framework inside itself.
+    style = "?attr/" if padded else "?android:attr/"
+    edge = value["brise_space_5"]
+    space = f"""
+        android:paddingStart="{edge}"
+        android:paddingEnd="{edge}"
+        android:paddingTop="{value['brise_space_3']}"
+        android:paddingBottom="{edge}\"""" if padded else ""
+    buttons = "".join(f"""
+
+        <Button
+            android:id="{button}button{number}"
+            style="{style}buttonBar{role}ButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"{margin}
+            android:background="@drawable/brise_button_{look}"
+            android:minWidth="112dp"
+            android:minHeight="{value['brise_size_touch_target']}"
+            android:paddingStart="{value['brise_space_3']}"
+            android:paddingEnd="{value['brise_space_3']}"
+            android:stateListAnimator="@animator/brise_press"
+            android:textAllCaps="false"
+            android:textColor="@color/brise_button_{look}_text"
+            android:textSize="16sp" />""" for number, role, look, margin in (
+        (3, "Neutral", "outlined", f'\n            android:layout_marginEnd="{value["brise_space_2"]}"'),
+        (2, "Negative", "outlined", f'\n            android:layout_marginEnd="{value["brise_space_2"]}"'),
+        (1, "Positive", "filled", "")))
+    def states(color):
+        return HEADER + f"""<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.4" android:color="{color}" android:state_enabled="false" />
+    <item android:color="{color}" />
+</selector>
+"""
+    def shape(fill, stroke=""):
+        return HEADER + f"""<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="{radius}" />
+    <solid android:color="{fill}" />{stroke}
+</shape>
+"""
+    def press(scale):
+        return "".join(f"""
+            <objectAnimator
+                android:duration="{value['brise_motion_duration_tilt']}"
+                android:propertyName="scale{axis}"
+                android:valueTo="{scale}"
+                android:valueType="floatType" />""" for axis in "XY")
+    return {
+        f"layout/{layout}.xml": HEADER + f"""<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="{panel}buttonPanel"
+    style="{style}buttonBarStyle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:scrollIndicators="top|bottom">
+
+    <{bar}
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        android:layoutDirection="locale"
+        android:orientation="horizontal"{space}>
+
+        <Space
+            android:id="{panel}spacer"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="invisible" />{buttons}
+    </{bar}>
+</ScrollView>
+""",
+        "drawable/brise_button_filled.xml": shape("@color/brise_button_fill"),
+        "drawable/brise_button_outlined.xml": shape("@android:color/transparent", f"""
+    <stroke
+        android:width="{value['brise_border_width']}"
+        android:color="@color/brise_button_border" />"""),
+        "color/brise_button_fill.xml": states(f"{framework}system_primary_container_dark"),
+        "color/brise_button_filled_text.xml": states(f"{framework}system_on_primary_container_dark"),
+        "color/brise_button_outlined_text.xml": states("?android:attr/textColorPrimary"),
+        "color/brise_button_border.xml": HEADER + """<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.5" android:color="?android:attr/textColorSecondary" />
+</selector>
+""",
+        "animator/brise_press.xml": HEADER + f"""<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true" android:state_pressed="true">
+        <set>{press(value['brise_motion_press_scale_control'])}
+        </set>
+    </item>
+    <item>
+        <set>{press(1)}
+        </set>
+    </item>
+</selector>
+""",
+    }
+
+
+# The apps whose toggles are those of the Material library, and whether each is built with the platform.
+TOGGLES = {
+    "Settings/res": True, "LineageParts/res": True, "SetupWizard/app/src/main/res": True, "AudioFX/res": True,
+    "Catapult/app/src/main/res": True, "ThemePicker/res": True, "DeskClock/res": False, "Messaging/res": False,
+    "Etar/app/src/main/res": False, "Glimpse/app/src/main/res": False, "Twelve/app/src/main/res": False,
+    "Recorder/app/src/main/res": False, "Jelly/app/src/main/res": False, "Aperture/app/src/main/res": False,
+}
+
+
+def toggle(tokens, with_platform=True):
+    """The toggle of docs/brise/components.md, under the names the Material library and SettingsLib give to its parts.
+
+    The radii of the framework follow the Corner Style. They are private to Android, so an app built apart from it
+    would read some other resource by their number: it has the radii of the factory."""
+    value = {item.get("name"): item.text for item in xml.parse(tokens / "res/values/brise_tokens.xml").getroot()}
+    width, height, thumb, inset = (value[f"brise_{name}"] for name in ("size_toggle_track_width", "size_toggle_track_height", "size_toggle_thumb", "space_1"))
+    if with_platform:
+        control, inner = "@*android:dimen/config_buttonCornerRadius", "@*android:dimen/brise_radius_inner"
+    else:
+        control, inner = value["brise_radius_control"], value["brise_radius_inner"]
+    def box(size, corner):
+        return f"""<shape android:shape="rectangle">
+            {size}
+            <corners android:radius="{corner}" />
+            <solid android:color="#FFFFFFFF" />
+        </shape>"""
+    def tint(off, on, disabled="0.4"):
+        rows = "".join(f'\n    <item android:alpha="{disabled}" android:color="{color}"{state} android:state_enabled="false" />\n    <item android:color="{color}"{state} />'
+                       for color, state in ((on, ' android:state_checked="true"'), (off, "")))
+        return HEADER + f"""<selector xmlns:android="http://schemas.android.com/apk/res/android">{rows}
+</selector>
+"""
+    accent, on_accent, clear = "@android:color/system_primary_container_dark", "@android:color/system_on_primary_container_dark", "@android:color/transparent"
+    layers = lambda item: HEADER + f"""<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item{item}
+    </item>
+</layer-list>
+"""
+    return {
+        "drawable/mtrl_switch_track.xml": layers(f""">
+        {box(f'<size android:width="{width}" android:height="{height}" />', control)}"""),
+        "drawable/mtrl_switch_track_decoration.xml": HEADER + """<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>
+""",
+        "drawable/mtrl_switch_thumb.xml": layers(f"""
+        android:bottom="{inset}"
+        android:left="{inset}"
+        android:right="{inset}"
+        android:top="{inset}">
+        {box(f'<size android:width="{thumb}" android:height="{thumb}" />', inner)}"""),
+        "color/mtrl_switch_track_tint.xml": tint("?attr/colorOutline", accent),
+        "color/mtrl_switch_thumb_tint.xml": tint(on_accent, on_accent, "1"),
+        "color/mtrl_switch_thumb_icon_tint.xml": tint(clear, clear, "1"),
+        "color-v36/settingslib_expressive_color_switch_track.xml": tint("@android:color/system_outline_dark", accent),
+        "color-v36/settingslib_expressive_color_switch_thumb.xml": tint(on_accent, on_accent, "1"),
+        "color-v36/settingslib_expressive_color_switch_thumb_icon.xml": tint(clear, clear, "1"),
+    }
+
+
+# The mark (brand/mark.svg), 96 wide, as the corners of each shape and how each bends towards the next.
+CURVE = 44 * 0.5523
+MARK = [
+    [(0, 0), (96, 0), (96, 44), (0, 44)],
+    [(0, 52), (44, 52), (44, 96), (0, 96)],
+    [(52, 52), (96, 52), (52, 96)],
+]
+
+
+def color_of(tokens, name):
+    """The value of a Brise Token of color, for a drawing that cannot name a token."""
+    value = {item.get("name"): item.text for item in xml.parse(tokens / "res/values/brise_tokens.xml").getroot()}
+    color = f"@color/brise_color_{name}"
+    while color.startswith("@"):
+        color = value[color.split("/")[1]]
+    return color
+
+
+# The Tiles of the picture on the theme page of the setup wizard: icon, column, row, width, height, and whether in the Accent.
+PICTURE = [
+    ("phone", 0, 0, 2, 2, True), ("message", 2, 0, 2, 2, False), ("camera", 0, 2, 1, 1, False), ("music", 1, 2, 1, 1, True),
+    ("gear", 0, 3, 1, 1, False), ("clock", 1, 3, 1, 1, False), ("photo", 2, 2, 2, 2, False),
+]
+
+
+def picture(tokens):
+    """Home in small, in place of the panel of Android, 412 wide as the page expects."""
+    edge, gap, cell, round_by = 16, 8, 89, 12
+    accent, on_accent = color_of(tokens, "accent_fill"), color_of(tokens, "text_on_accent")
+    parts = []
+    for icon, column, row, wide, high, in_accent in PICTURE:
+        left, top = (edge + at * (cell + gap) for at in (column, row))
+        width, height = (n * cell + (n - 1) * gap for n in (wide, high))
+        size = 24 * (2.4 if wide > 1 else 1.5)
+        drawing = xml.parse(tokens / f"res/drawable/brise_icon_{icon}.xml").getroot()
+        fill, ink = (accent, on_accent) if in_accent else ("?attr/colorSurfaceContainerHigh", "?attr/colorOnSurface")
+        arc = f"a{round_by},{round_by} 0,0 1"
+        parts.append(f"""    <path
+        android:fillColor="{fill}"
+        android:pathData="M{left + round_by},{top}h{width - 2 * round_by}{arc} {round_by},{round_by}v{height - 2 * round_by}{arc} -{round_by},{round_by}h-{width - 2 * round_by}{arc} -{round_by},-{round_by}v-{height - 2 * round_by}{arc} {round_by},-{round_by}z" />
+    <group
+        android:translateX="{left + (width - size) / 2:g}"
+        android:translateY="{top + (height - size) / 2:g}"
+        android:scaleX="{size / 24:g}"
+        android:scaleY="{size / 24:g}">""")
+        for path in drawing.iter("path"):
+            data = path.get("{http://schemas.android.com/apk/res/android}pathData")
+            parts.append(f"""        <path
+            android:pathData="{data}"
+            android:strokeColor="{ink}"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />""")
+        parts.append("    </group>")
+    return HEADER + """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="412dp"
+    android:height="412dp"
+    android:viewportWidth="412"
+    android:viewportHeight="412">
+    <path
+        android:fillColor="?attr/colorSurface"
+        android:pathData="M0,0h412v412h-412z" />
+""" + "\n".join(parts) + "\n</vector>\n"
+
+
+def welcome(tokens):
+    """The mark for the first page of the setup wizard, which only takes a Lottie drawing."""
+    color = color_of(tokens, "accent_fill")
+    rgb = [round(int(color[i:i + 2], 16) / 255, 4) for i in (3, 5, 7)]
+    shapes = []
+    for corners in MARK:
+        still = [[0, 0]] * len(corners)
+        leaving, coming = [list(p) for p in still], [list(p) for p in still]
+        if len(corners) == 3:
+            leaving[1], coming[2] = [0, CURVE], [CURVE, 0]
+        shapes.append({"ty": "sh", "ks": {"a": 0, "k": {"c": True, "v": [list(c) for c in corners], "i": coming, "o": leaving}}})
+    fill = {"ty": "fl", "c": {"a": 0, "k": [*rgb, 1]}, "o": {"a": 0, "k": 100}, "r": 1}
+    place = {"o": {"a": 0, "k": 100}, "r": {"a": 0, "k": 0}, "p": {"a": 0, "k": [256, 130, 0]}, "a": {"a": 0, "k": [48, 48, 0]}, "s": {"a": 0, "k": [150, 150, 100]}}
+    layer = {"ddd": 0, "ind": 1, "ty": 4, "nm": "mark", "sr": 1, "ks": place, "ao": 0, "shapes": [*shapes, fill], "ip": 0, "op": 60, "st": 0, "bm": 0}
+    return json.dumps({"v": "5.7.0", "fr": 60, "ip": 0, "op": 60, "w": 512, "h": 260, "nm": "cobogos", "ddd": 0, "assets": [], "layers": [layer]}, indent=1) + "\n"
 
 
 def module_name(app, choice=""):
@@ -207,13 +553,40 @@ def texts(cobogos, tree):
     for theirs, ours in SETTINGS_ICONS.items():
         drawing = (tokens / f"res/drawable/brise_icon_{ours}.xml").read_text(encoding="utf-8")
         files[f"overlay/static/packages/apps/Settings/res/drawable/{theirs}.xml"] = in_text_color(drawing)
+    for theirs, (ours, size) in status_icons().items():
+        if not (tree / f"{theirs}.xml").exists():
+            raise SystemExit(f"{theirs} is no longer an icon of Android: see status_icons")
+        files[f"overlay/static/{theirs}.xml"] = sized((tokens / f"res/drawable/brise_status_{ours}.xml").read_text(encoding="utf-8"), size)
+    for theirs, ours in VOLUME_ICONS.items():
+        drawing = (tokens / f"res/drawable/brise_icon_{ours}.xml").read_text(encoding="utf-8")
+        files[f"overlay/static/frameworks/base/packages/SystemUI/res/drawable/{theirs}.xml"] = in_text_color(drawing, "@color/materialColorOnSurface")
     settings = "overlay/static/packages/apps/Settings/res"
     files[f"{settings}/values/brise_tokens.xml"] = (tokens / "res/values/brise_tokens.xml").read_text(encoding="utf-8")
-    files |= {f"{settings}/{name}": content for name, content in titles(tree / "packages/apps/Settings").items()}
+    files |= {f"{settings}/{name}": content for name, content in titles(tree / "packages/apps/Settings", ["settings_label"], {"settings_label": "brise_settings_title"}).items()}
     framework = "overlay/static/frameworks/base/core/res/res"
     easing = "interpolator/brise_motion_easing_standard.xml"
     files[f"{framework}/{easing}"] = (tokens / "res" / easing).read_text(encoding="utf-8")
     files |= {f"{framework}/anim/{name}.xml": turnstile(tokens, arrives) for name, arrives in SCREENS.items()}
+    files |= without_statistics(tree)
+    files["overlay/static/packages/apps/SetupWizard/app/src/main/res/raw/lottie_welcome.json"] = welcome(tokens)
+    files["overlay/static/packages/apps/SetupWizard/app/src/main/res/drawable/theme_preview_qs.xml"] = picture(tokens)
+    for place, with_platform in TOGGLES.items():
+        # Only the app of Settings and the parts of LineageOS in it are made with SettingsLib.
+        mine = {name: content for name, content in toggle(tokens, with_platform).items() if "settingslib" not in name or place in ("Settings/res", "LineageParts/res")}
+        files |= {f"overlay/static/packages/apps/{place}/{name}": content for name, content in mine.items()}
+    files["overlay/static/frameworks/base/core/res/res/values/brise_dimens.xml"] = HEADER + """<resources>
+    <!-- The factory value. The overlays of the Corner Style change it. -->
+    <dimen name="brise_radius_inner">"""+"{}".format(next(item.text for item in xml.parse(tokens / "res/values/brise_tokens.xml").getroot() if item.get("name") == "brise_radius_inner"))+"""</dimen>
+</resources>
+"""
+    wizard = "overlay/static/packages/apps/SetupWizard/app/src/main/res"
+    files |= {f"{wizard}/{name}": content for name, content in titles(tree / "packages/apps/SetupWizard/app/src/main", WIZARD_TITLES).items()}
+    files[f"{wizard}/{easing}"] = files[f"{framework}/{easing}"]
+    for name, arrives in WIZARD_MOTIONS.items():
+        # The library has them for the dark theme and for right to left too, and those would win.
+        files |= {f"{wizard}/{folder}/{name}.xml": turnstile(tokens, arrives) for folder in ("anim-v36", "anim-night-v36", "anim-ldrtl-v36")}
+    for place, dialog in DIALOGS.items():
+        files |= {f"overlay/static/{place}/{name}": content for name, content in dialog_buttons(tokens, *dialog).items()}
     platform = cobogos / "brise/platform"
     modules = []
     for app, group in json.loads((platform / "roles.json").read_text(encoding="utf-8"))["shapes"].items():
@@ -225,8 +598,28 @@ def texts(cobogos, tree):
             files |= {f"{folder}/{path.relative_to(source)}": path.read_text(encoding="utf-8") for path in sorted((source / "res").rglob("*.xml"))}
             if choice and app in FORKED:
                 files[f"{folder}/res/values/brise_tokens.xml"] = (tokens / "overlays" / choice / "res/values/brise_tokens.xml").read_text(encoding="utf-8")
+    files["wallpapers/res/values/wallpapers.xml"] = wallpaper_list()
     files["config/overlays.mk"] = "# Generated by tools/assemble.py. Do not edit.\n\nPRODUCT_PACKAGES += \\\n" + " \\\n".join(f"    {name}" for name in modules) + "\n"
     return files
+
+
+# The wallpapers, in the order the picker shows them. The first is the one the system starts with.
+WALLPAPERS = ("mural", "mural_dark", "wave", "wave_dark", "courtyard")
+
+
+def wallpaper_list():
+    items = "\n".join(f"        <item>{name}</item>" for name in WALLPAPERS)
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated by tools/assemble.py. Do not edit. -->
+<resources>
+    <string name="name" translatable="false">CobogOS wallpapers</string>
+    <string-array name="partner_wallpapers" translatable="false">
+{items}
+    </string-array>
+    <!-- The first one is the default, so the picker would show it twice. The name is Android's, misspelled there. -->
+    <bool name="default_wallpapper_hidden">true</bool>
+</resources>
+"""
 
 
 def main():
@@ -256,6 +649,12 @@ def main():
         shutil.copyfile(cobogos / f"brise/library/src/main/res/font/source_sans_3_{file.lower()}.ttf", HERE / f"fonts/SourceSans3-{file}.ttf")
     shutil.copyfile(cobogos / "prototype/fonts/LICENSE.md", HERE / "fonts/LICENSE.md")
     shutil.copyfile(cobogos / "brand/bootanimation.zip", HERE / "bootanimation/bootanimation.zip")
+    pictures = HERE / "wallpapers/res/drawable-nodpi"
+    shutil.rmtree(pictures, ignore_errors=True)
+    pictures.mkdir(parents=True)
+    for name in WALLPAPERS:
+        shutil.copyfile(cobogos / f"brand/wallpapers/{name}.jpeg", pictures / f"{name}.jpeg")
+        shutil.copyfile(cobogos / f"prototype/wallpapers/{name}.jpg", pictures / f"{name}_small.jpg")
     if not args.no_build:
         subprocess.run([str(cobogos / "gradlew"), "-p", str(cobogos), ":home:assembleRelease", "--console=plain"], check=True)
         shutil.copyfile(cobogos / APK, HERE / "home/Home.apk")

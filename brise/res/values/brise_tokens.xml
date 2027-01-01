@@ -131,6 +131,7 @@
     <integer name="brise_motion_duration_shrink">320</integer>
     <integer name="brise_motion_duration_hold">450</integer>
     <integer name="brise_motion_duration_panel">280</integer>
+    <integer name="brise_motion_duration_notification">5000</integer>
     <integer name="brise_motion_duration_loading">1800</integer>
     <integer name="brise_motion_duration_loading_step">180</integer>
     <integer name="brise_motion_duration_boot_mark">1800</integer>

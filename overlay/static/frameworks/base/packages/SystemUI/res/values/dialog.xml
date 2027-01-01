@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- A dialog of SystemUI as Brise draws it: the title and the text start at the left. -->
+<resources>
+    <dimen name="dialog_top_padding">@dimen/brise_space_5</dimen>
+    <dimen name="dialog_bottom_padding">@dimen/brise_space_5</dimen>
+    <dimen name="dialog_side_padding">@dimen/brise_space_5</dimen>
+    <dimen name="dialog_button_bar_top_padding">@dimen/brise_space_5</dimen>
+
+    <style name="TextAppearance.Dialog.Title" parent="@style/Brise.Type.Title">
+        <item name="android:textColor">@color/materialColorOnSurface</item>
+        <item name="android:gravity">start</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:hyphenationFrequency">full</item>
+    </style>
+
+    <style name="TextAppearance.Dialog.Body" parent="@style/Brise.Type.Body">
+        <item name="android:textColor">@color/materialColorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.Dialog.Body.Message">
+        <item name="android:gravity">start</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+</resources>

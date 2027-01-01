@@ -23,4 +23,7 @@ PRODUCT_PACKAGES += \
     CobogosOverlaySettingsCornerSoft \
     CobogosOverlayPermissions \
     CobogosOverlayPermissionsCornerClassic \
-    CobogosOverlayPermissionsCornerSoft
+    CobogosOverlayPermissionsCornerSoft \
+    CobogosOverlaySetup \
+    CobogosOverlaySetupCornerClassic \
+    CobogosOverlaySetupCornerSoft

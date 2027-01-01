@@ -4,4 +4,5 @@
     <dimen name="config_dialogCornerRadius">12dp</dimen>
     <dimen name="config_bottomDialogCornerRadius">12dp</dimen>
     <dimen name="config_buttonCornerRadius">8dp</dimen>
+    <dimen name="brise_radius_inner">4dp</dimen>
 </resources>

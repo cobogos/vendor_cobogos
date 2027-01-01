@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// The wallpapers of CobogOS, for the wallpaper picker of Android. It has no code: the picker finds
+// it by the receiver in its manifest, and reads its list.
+android_app {
+    name: "CobogosWallpapers",
+    product_specific: true,
+    sdk_version: "current",
+    optimize: {
+        enabled: false,
+    },
+}

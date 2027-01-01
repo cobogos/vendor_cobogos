@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0
+     The mark, from brand/mark.svg of the cobogos repository, in the same place as in lottie_welcome.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="260dp"
+    android:viewportWidth="512"
+    android:viewportHeight="260">
+    <group
+        android:translateX="184"
+        android:translateY="58"
+        android:scaleX="1.5"
+        android:scaleY="1.5">
+        <path
+            android:fillColor="@color/lineage_accent"
+            android:pathData="M0,0h96v44H0zM0,52h44v44H0zM52,52h44a44,44 0,0 1,-44 44z" />
+    </group>
+</vector>

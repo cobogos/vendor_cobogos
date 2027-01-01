@@ -8,6 +8,8 @@ include vendor/cobogos/config/overlays.mk
 PRODUCT_PACKAGES += \
     CobogosHome \
     CobogosDefaultsOverlay \
+    CobogosPrivacyOverlay \
+    CobogosWallpapers \
     fonts_customization.xml \
     SourceSans3-Light.ttf \
     SourceSans3-Regular.ttf \
@@ -27,3 +29,9 @@ PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += vendor/cobogos/overlay/static
 
 # The build of LineageOS puts this file in place of its own boot animation.
 TARGET_BOOTANIMATION := vendor/cobogos/bootanimation/bootanimation.zip
+
+# The wallpaper the system starts with.
+PRODUCT_COPY_FILES += \
+    vendor/cobogos/wallpapers/res/drawable-nodpi/mural.jpeg:$(TARGET_COPY_OUT_PRODUCT)/media/wallpaper.jpeg
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.config.wallpaper=/product/media/wallpaper.jpeg

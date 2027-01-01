@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.cobogos.overlay.privacy">
+
+    <!-- Above the overlay of LineageOS that turns the sending on. -->
+    <overlay
+        android:isStatic="true"
+        android:priority="900"
+        android:targetPackage="org.lineageos.lineagesettings" />
+</manifest>

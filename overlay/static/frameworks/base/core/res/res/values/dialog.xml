@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The space around what a dialog says: space.5 of the Brise Tokens. -->
+    <dimen name="dialog_padding_material">20dp</dimen>
+    <dimen name="dialog_padding_top_material">20dp</dimen>
+    <!-- The Title role. -->
+    <style name="TextAppearance.DeviceDefault.DialogWindowTitle" parent="TextAppearance.Material.DialogWindowTitle">
+        <item name="fontFamily">@string/config_headlineFontFamily</item>
+        <item name="textSize">21sp</item>
+    </style>
+</resources>
