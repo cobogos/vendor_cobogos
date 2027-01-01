@@ -14,7 +14,6 @@ import argparse
 import json
 import math
 import re
-import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as xml
@@ -548,7 +547,7 @@ PICTURE = [
 
 
 def picture(tokens):
-    """Home in small, in place of the panel of Android, 412 wide as the page expects."""
+    """Home in small, in place of the panel of Android, 412 wide as the page expects. The wallpaper shows between the Tiles."""
     edge, gap, cell, round_by = 16, 8, 89, 12
     accent, on_accent = color_of(tokens, "accent_fill"), color_of(tokens, "text_on_accent")
     parts = []
@@ -581,9 +580,6 @@ def picture(tokens):
     android:height="412dp"
     android:viewportWidth="412"
     android:viewportHeight="412">
-    <path
-        android:fillColor="?attr/colorSurface"
-        android:pathData="M0,0h412v412h-412z" />
 """ + "\n".join(parts) + "\n</vector>\n"
 
 
@@ -726,6 +722,21 @@ def wallpaper_list():
 """
 
 
+def keep(path, content):
+    """Write a file only if it says something else. What depends on a file made again, the build makes again too."""
+    if path.exists() and path.read_bytes() == content:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+
+
+def leave_only(directory, paths):
+    """Delete from a generated directory the files that are no longer made."""
+    for path in [path for path in directory.rglob("*") if path.is_file()]:
+        if path not in paths:
+            path.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("cobogos", type=Path)
@@ -745,27 +756,25 @@ def main():
         wrong = misfiled(component, levels)
         if wrong:
             sys.exit(f"{app}/permissions.json has in the wrong list, privileged or signature: {', '.join(wrong)}")
-    shutil.rmtree(HERE / "brise/res", ignore_errors=True)
-    for name, content in texts(cobogos, args.tree).items():
-        path = HERE / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+    files = {HERE / name: content.encode() for name, content in texts(cobogos, args.tree).items()}
     for file in WEIGHTS:
-        shutil.copyfile(cobogos / f"brise/library/src/main/res/font/source_sans_3_{file.lower()}.ttf", HERE / f"fonts/SourceSans3-{file}.ttf")
-    shutil.copyfile(cobogos / "prototype/fonts/LICENSE.md", HERE / "fonts/LICENSE.md")
-    shutil.copyfile(cobogos / "brand/bootanimation.zip", HERE / "bootanimation/bootanimation.zip")
+        files[HERE / f"fonts/SourceSans3-{file}.ttf"] = (cobogos / f"brise/library/src/main/res/font/source_sans_3_{file.lower()}.ttf").read_bytes()
+    files[HERE / "fonts/LICENSE.md"] = (cobogos / "prototype/fonts/LICENSE.md").read_bytes()
+    files[HERE / "bootanimation/bootanimation.zip"] = (cobogos / "brand/bootanimation.zip").read_bytes()
     pictures = HERE / "wallpapers/res/drawable-nodpi"
-    shutil.rmtree(pictures, ignore_errors=True)
-    pictures.mkdir(parents=True)
     for name in WALLPAPERS:
-        shutil.copyfile(cobogos / f"brand/wallpapers/{name}.jpeg", pictures / f"{name}.jpeg")
-        shutil.copyfile(cobogos / f"prototype/wallpapers/{name}.jpg", pictures / f"{name}_small.jpg")
+        files[pictures / f"{name}.jpeg"] = (cobogos / f"brand/wallpapers/{name}.jpeg").read_bytes()
+        files[pictures / f"{name}_small.jpg"] = (cobogos / f"prototype/wallpapers/{name}.jpg").read_bytes()
+    for path, content in files.items():
+        keep(path, content)
+    for directory in (HERE / "brise/res", pictures):
+        leave_only(directory, files)
     if not args.no_build:
         subprocess.run([str(cobogos / "gradlew"), "-p", str(cobogos), *(f":{app}:assembleRelease" for app in APPS), "--console=plain"], check=True)
         commit = subprocess.run(["git", "-C", str(cobogos), "describe", "--always", "--dirty", "--abbrev=40"], check=True, capture_output=True, text=True)
         for app in APPS:
-            shutil.copyfile(cobogos / app / f"build/outputs/apk/release/{app}-release-unsigned.apk", HERE / app / f"{app.capitalize()}.apk")
-            (HERE / app / "COMMIT").write_text(commit.stdout, encoding="utf-8")
+            keep(HERE / app / f"{app.capitalize()}.apk", (cobogos / app / f"build/outputs/apk/release/{app}-release-unsigned.apk").read_bytes())
+            keep(HERE / app / "COMMIT", commit.stdout.encode())
     print("assembled" + (" without the apps" if args.no_build else ""))
 
 

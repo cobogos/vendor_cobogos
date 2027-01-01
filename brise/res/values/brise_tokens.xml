@@ -131,7 +131,7 @@
     <integer name="brise_motion_duration_feather_step">40</integer>
     <integer name="brise_motion_duration_shrink">320</integer>
     <integer name="brise_motion_duration_hold">450</integer>
-    <integer name="brise_motion_duration_rest">150</integer>
+    <integer name="brise_motion_duration_rest">80</integer>
     <integer name="brise_motion_duration_panel">280</integer>
     <integer name="brise_motion_duration_notification">5000</integer>
     <integer name="brise_motion_duration_loading">1800</integer>

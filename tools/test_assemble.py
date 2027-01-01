@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: The CobogOS contributors
 # SPDX-License-Identifier: Apache-2.0
 import io
+import os
 import pathlib
 import re
 import sys
@@ -202,6 +203,26 @@ class Assemble(unittest.TestCase):
         self.assertEqual(button["colorContainer"], "@*android:color/system_primary_container_dark")
         self.assertEqual(button["colorOnContainer"], "@*android:color/system_on_primary_container_dark")
         self.assertEqual({item.text for item in root.iter("string")}, {"source-sans-3"})
+
+    def test_the_picture_of_the_theme_page_lets_the_wallpaper_show(self):
+        name = "overlay/static/packages/apps/SetupWizard/app/src/main/res/drawable/theme_preview_qs.xml"
+        drawing = xml.parse(assemble.HERE / name).getroot()
+        tiles = [path for path in drawing.findall("path")]
+        self.assertEqual(len(tiles), len(assemble.PICTURE), "nothing but the Tiles is drawn on it")
+
+    def test_a_file_that_says_the_same_is_not_written_again(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            same, other, old = root / "a/same", root / "a/other", root / "a/old"
+            for path in (same, other, old):
+                assemble.keep(path, b"one")
+                os.utime(path, (1, 1))
+            assemble.keep(same, b"one")
+            assemble.keep(other, b"two")
+            self.assertEqual((same.stat().st_mtime, other.read_bytes()), (1, b"two"))
+            self.assertNotEqual(other.stat().st_mtime, 1)
+            assemble.leave_only(root, {same, other})
+            self.assertEqual({path for path in root.rglob("*") if path.is_file()}, {same, other})
 
     def test_the_navigation_is_drawn_on_the_screen(self):
         # Buttons are the default, and without this the emulator drew none.
