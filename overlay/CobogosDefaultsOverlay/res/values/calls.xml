@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The same words as on the screen of a call. -->
+    <string name="call_notification_hang_up_action">End call</string>
+</resources>

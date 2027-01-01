@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- What arrives is a band from the top of the screen: what it says is right under the status bar, and it casts no shadow. -->
+    <dimen name="heads_up_status_bar_padding">-8dp</dimen>
+    <dimen name="heads_up_pinned_elevation">0dp</dimen>
+    <!-- The notice that the microphone or the camera is in use. -->
+    <color name="privacy_chip_background">@android:color/system_primary_container_dark</color>
+    <!-- The same notice at the top of the Action Center. -->
+    <color name="av_controls_chip_background">@android:color/system_primary_container_dark</color>
+    <color name="av_controls_chip_icon_fill">@android:color/system_on_primary_container_dark</color>
+</resources>
