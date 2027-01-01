@@ -3,6 +3,6 @@
 <resources>
     <string name="intro_restore_title">taasta rakendused ja andmed</string>
     <string name="setup_location">asukohateenused</string>
-    <string name="setup_sim_missing">sim-kaart on puudu</string>
+    <string name="setup_sim_missing">SIM-kaart on puudu</string>
     <string name="setup_datetime">kuupäev &amp; kellaaeg</string>
 </resources>

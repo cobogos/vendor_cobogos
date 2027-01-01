@@ -6,7 +6,7 @@
     <string name="intro_restore_title">gjenopprett appar og data</string>
     <string name="device_information">informasjon om eininga</string>
     <string name="setup_location">posisjonstenester</string>
-    <string name="setup_sim_missing">manglar sim-kort</string>
+    <string name="setup_sim_missing">manglar SIM-kort</string>
     <string name="setup_locale">språk</string>
     <string name="setup_datetime">dato og tid</string>
 </resources>

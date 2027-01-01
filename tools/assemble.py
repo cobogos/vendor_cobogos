@@ -211,7 +211,7 @@ def sized(drawable, size):
     return drawable.replace('android:width="16dp"', f'android:width="{size}dp"').replace('android:height="16dp"', f'android:height="{size}dp"')
 
 
-def titles(app, names, renamed=None):
+def titles(app, names, renamed=None, file="brise_title.xml"):
     """Return {file name: content}: names of an app in every language, in lower case, as Brise writes a title.
 
     A word in capitals, such as SIM, stays so."""
@@ -222,15 +222,23 @@ def titles(app, names, renamed=None):
         lines = []
         for name, match in found.items():
             if match:
-                title = " ".join(word if word.isupper() and len(word) > 1 else word.lower() for word in match[1].split(" "))
+                title = re.sub(r"\w+", lambda word: word[0] if word[0].isupper() and len(word[0]) > 1 else word[0].lower(), match[1])
                 lines.append(f'    <string name="{(renamed or {}).get(name, name)}"{" translatable=\"false\"" if renamed else ""}>{title}</string>')
         if lines:
-            out[f"{path.parent.name}/brise_title.xml"] = HEADER + "\n".join(["<resources>", *lines, "</resources>"]) + "\n"
+            out[f"{path.parent.name}/{file}"] = HEADER + "\n".join(["<resources>", *lines, "</resources>"]) + "\n"
     return out
 
 
 # The titles of the setup wizard. The one that greets has the name of the system, and keeps its capitals.
 WIZARD_TITLES = ["setup_navigation", "setup_theme", "intro_restore_title", "device_information", "setup_location", "setup_sim_missing", "setup_locale", "setup_datetime"]
+# The titles of the pages of Settings that set the lock of the screen, which the setup wizard opens too.
+LOCK_TITLES = [
+    *(f"lockpassword_choose_your_{kind}_header{reason}" for kind in ("pin", "password", "pattern") for reason in ("", "_for_fingerprint", "_for_face", "_for_biometrics")),
+    *(f"lockpassword_choose_your_profile_{kind}_header" for kind in ("pin", "password", "pattern")),
+    *(f"private_space_choose_your_{kind}_header" for kind in ("pin", "password", "pattern")),
+    *(f"lockpassword_reenter_your_{kind}_header" for kind in ("pin", "password", "profile_pin", "profile_password")),
+    "supervision_choose_your_pin_header", "supervision_choose_your_new_pin_header", "supervision_confirm_your_pin_header",
+]
 WIZARD_MOTIONS = {f"shared_x_axis_activity_{way}_{end}{dynamic}": end == "enter" for way in ("open", "close") for end in ("enter", "exit")
                   for dynamic in (("", "_dynamic_color") if end == "enter" else ("",))} | {
     "sud_slide_next_in": True, "sud_slide_next_out": False, "sud_slide_back_in": True, "sud_slide_back_out": False}
@@ -438,7 +446,7 @@ SETUP_APPS = ("Settings/res", "SetupWizard/app/src/main/res")
 # The names under which the library of setup asks for the typefaces of Google, which are not in the image.
 SETUP_FONTS = (
     "sudFontSecondary", "sudFontSecondaryText", "sudFontSecondaryMedium", "sudFontSecondaryMediumMaterialYou",
-    "sudFontExpressive", "sudExpressiveButtonFontFamily", "sudGlifExpressiveDialogFontFamily", "sudCardViewFontFamily",
+    "sudFontExpressive", "sudExpressiveButtonFontFamily", "sudGlifExpressiveDialogFontFamily", "sudCardViewFontFamily", "setup_compat_footer_button_font_family",
 )
 
 
@@ -668,6 +676,7 @@ def texts(cobogos, tree):
     settings = "overlay/static/packages/apps/Settings/res"
     files[f"{settings}/values/brise_tokens.xml"] = (tokens / "res/values/brise_tokens.xml").read_text(encoding="utf-8")
     files |= {f"{settings}/{name}": content for name, content in titles(tree / "packages/apps/Settings", ["settings_label"], {"settings_label": "brise_settings_title"}).items()}
+    files |= {f"{settings}/{name}": content for name, content in titles(tree / "packages/apps/Settings", LOCK_TITLES, file="brise_lock_title.xml").items()}
     framework = "overlay/static/frameworks/base/core/res/res"
     easing = "interpolator/brise_motion_easing_standard.xml"
     files[f"{framework}/{easing}"] = (tokens / "res" / easing).read_text(encoding="utf-8")

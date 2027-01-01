@@ -6,7 +6,7 @@
     <string name="intro_restore_title">alkalmazások és adatok visszaállítása</string>
     <string name="device_information">készülékinformáció</string>
     <string name="setup_location">helymeghatározó szolgáltatások</string>
-    <string name="setup_sim_missing">hiányzik a sim-kártya</string>
+    <string name="setup_sim_missing">hiányzik a SIM-kártya</string>
     <string name="setup_locale">nyelv</string>
     <string name="setup_datetime">dátum &amp; idő</string>
 </resources>

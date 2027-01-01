@@ -5,7 +5,7 @@
     <string name="setup_theme">darstellung</string>
     <string name="intro_restore_title">apps und daten wiederherstellen</string>
     <string name="setup_location">standortdienste</string>
-    <string name="setup_sim_missing">sim-karte fehlt</string>
+    <string name="setup_sim_missing">SIM-karte fehlt</string>
     <string name="setup_locale">sprache</string>
     <string name="setup_datetime">datum und uhrzeit</string>
 </resources>

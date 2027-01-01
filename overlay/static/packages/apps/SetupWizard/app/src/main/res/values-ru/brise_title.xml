@@ -6,7 +6,7 @@
     <string name="intro_restore_title">восстановить приложения и данные</string>
     <string name="device_information">информация об устройстве</string>
     <string name="setup_location">службы местоположения</string>
-    <string name="setup_sim_missing">нет sim-карты</string>
+    <string name="setup_sim_missing">нет SIM-карты</string>
     <string name="setup_locale">язык</string>
     <string name="setup_datetime">дата и время</string>
 </resources>

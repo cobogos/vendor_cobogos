@@ -4,7 +4,7 @@
     <string name="setup_navigation">navigation</string>
     <string name="intro_restore_title">gendan apps og data</string>
     <string name="setup_location">lokalitetstjenester</string>
-    <string name="setup_sim_missing">sim-kort mangler</string>
+    <string name="setup_sim_missing">SIM-kort mangler</string>
     <string name="setup_locale">sprog</string>
     <string name="setup_datetime">dato &amp; tid</string>
 </resources>

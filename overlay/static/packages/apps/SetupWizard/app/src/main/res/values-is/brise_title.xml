@@ -5,7 +5,7 @@
     <string name="setup_theme">þema</string>
     <string name="intro_restore_title">endurheimta forrit og gögn</string>
     <string name="setup_location">staðsetningarþjónustur</string>
-    <string name="setup_sim_missing">sim-kortið vantar</string>
+    <string name="setup_sim_missing">SIM-kortið vantar</string>
     <string name="setup_locale">tungumál</string>
     <string name="setup_datetime">dagsetning og tími</string>
 </resources>

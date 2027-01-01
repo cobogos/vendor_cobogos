@@ -90,6 +90,14 @@ class Assemble(unittest.TestCase):
             files = assemble.titles(pathlib.Path(folder), ["sim"])
         self.assertEqual([item.text for item in xml.fromstring(files["values/brise_title.xml"].encode())], ["SIM card missing"])
 
+    def test_a_title_keeps_capitals_joined_to_another_word(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder, "res/values-de/strings.xml")
+            path.parent.mkdir(parents=True)
+            path.write_text('<resources><string name="pin">PIN-Code Festlegen, %1$s</string></resources>')
+            files = assemble.titles(pathlib.Path(folder), ["pin"], file="brise_lock_title.xml")
+        self.assertEqual([item.text for item in xml.fromstring(files["values-de/brise_lock_title.xml"].encode())], ["PIN-code festlegen, %1$s"])
+
     def test_a_screen_arrives_as_the_other_leaves(self):
         name = "{http://schemas.android.com/apk/res/android}"
         with tempfile.TemporaryDirectory() as folder:
@@ -208,6 +216,8 @@ class Assemble(unittest.TestCase):
         self.assertEqual(button["colorContainer"], "@*android:color/system_primary_container_dark")
         self.assertEqual(button["colorOnContainer"], "@*android:color/system_on_primary_container_dark")
         self.assertEqual({item.text for item in root.iter("string")}, {"source-sans-3"})
+        # The library looks for this one by its name, and without it draws Next and Skip in the typeface of Android.
+        self.assertIsNotNone(root.find("string[@name='setup_compat_footer_button_font_family']"))
 
     def test_the_picture_of_the_theme_page_lets_the_wallpaper_show(self):
         name = "overlay/static/packages/apps/SetupWizard/app/src/main/res/drawable/theme_preview_qs.xml"

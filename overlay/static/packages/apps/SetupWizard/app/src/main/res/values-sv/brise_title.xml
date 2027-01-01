@@ -5,7 +5,7 @@
     <string name="setup_theme">tema</string>
     <string name="intro_restore_title">återställ appar och data</string>
     <string name="setup_location">platstjänster</string>
-    <string name="setup_sim_missing">sim-kort saknas</string>
+    <string name="setup_sim_missing">SIM-kort saknas</string>
     <string name="setup_locale">språk</string>
     <string name="setup_datetime">datum &amp; tid</string>
 </resources>

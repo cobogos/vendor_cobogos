@@ -9,6 +9,7 @@
     <string name="sudExpressiveButtonFontFamily" translatable="false">source-sans-3</string>
     <string name="sudGlifExpressiveDialogFontFamily" translatable="false">source-sans-3</string>
     <string name="sudCardViewFontFamily" translatable="false">source-sans-3</string>
+    <string name="setup_compat_footer_button_font_family" translatable="false">source-sans-3</string>
 
     <!-- These add to the styles of the library, which keep the rest of what they say. -->
     <style name="ThemeOverlay.Material3.Button" parent="">
