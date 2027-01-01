@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// Built by tools/assemble.py from the cobogos repository. See README.md.
+android_app_import {
+    name: "CobogosPhone",
+    apk: "Phone.apk",
+    // It asks for nothing that only the system gives, so it has no key of the platform.
+    default_dev_cert: true,
+    system_ext_specific: true,
+    overrides: ["Dialer"],
+    // Compose asks for these when the phone has them.
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+    required: ["default-permissions-org.cobogos.phone.xml"],
+}
+
+prebuilt_etc {
+    name: "default-permissions-org.cobogos.phone.xml",
+    src: "default-permissions.xml",
+    filename_from_src: false,
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}

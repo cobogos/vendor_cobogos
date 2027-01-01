@@ -8,6 +8,7 @@ include vendor/cobogos/config/overlays.mk
 PRODUCT_PACKAGES += \
     CobogosClock \
     CobogosHome \
+    CobogosPhone \
     CobogosDefaultsOverlay \
     CobogosPrivacyOverlay \
     CobogosWallpapers \

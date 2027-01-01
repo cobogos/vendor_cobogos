@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The app calls are made with, until the user chooses another. -->
+    <string name="config_defaultDialer" translatable="false">org.cobogos.phone</string>
+    <!-- What may ring while only priorities are let through: the list of Android, with our app in place of its own. -->
+    <string-array translatable="false" name="config_priorityOnlyDndExemptPackages">
+        <item>org.cobogos.phone</item>
+        <item>com.android.server.telecom</item>
+        <item>com.android.systemui</item>
+        <item>android</item>
+    </string-array>
+</resources>
