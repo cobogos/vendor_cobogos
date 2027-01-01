@@ -1,14 +1,14 @@
 # vendor_cobogos
 
-What turns a [LineageOS](https://lineageos.org) source tree into CobogOS: the product, the resource overlays, the typeface, the boot animation, and Home, already compiled. It lives at `vendor/cobogos` in the tree and changes no file of LineageOS.
+What turns a [LineageOS](https://lineageos.org) source tree into CobogOS: the product, the resource overlays, the typeface, the boot animation, and the apps of CobogOS, already compiled. It lives at `vendor/cobogos` in the tree and changes no file of LineageOS.
 
-The code of Home, the design, and the documentation of the whole system are in [cobogos](https://github.com/cobogos/cobogos). How the repositories connect is in [its map](https://github.com/cobogos/cobogos/blob/main/docs/repositories.md).
+The code of the apps, the design, and the documentation of the whole system are in [cobogos](https://github.com/cobogos/cobogos). How the repositories connect is in [its map](https://github.com/cobogos/cobogos/blob/main/docs/repositories.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    cobogos["cobogos<br/>repository"] -->|"tools/assemble.py"| generated["Home.apk, permissions,<br/>colors, corners, typeface,<br/>boot animation"]
+    cobogos["cobogos<br/>repository"] -->|"tools/assemble.py"| generated["The APKs, permissions,<br/>colors, corners, typeface,<br/>boot animation"]
     generated --> common["config/common.mk<br/>what every product has"]
     hand["Defaults written here"] --> common
     common --> product["products/<br/>one file per product"]
@@ -20,7 +20,7 @@ A product here inherits one of LineageOS whole, then `config/common.mk`, which a
 
 | Mechanism | For | Where |
 |---|---|---|
-| A package that replaces another | Home, in place of the upstream launcher | `home/Android.bp`, in `overrides` |
+| A package that replaces another | Home and Clock, in place of the upstream ones | `home/Android.bp` and `clock/Android.bp`, in `overrides` |
 | An overlay applied on the phone | Colors, corners, type, defaults. The ones of a user's choice are off until Home turns them on. | `overlay/`, except `static/` |
 | An overlay applied when the image is built | What no overlay on the phone may reach | `overlay/static/` |
 | An option of Android set to another value | What LineageOS keeps behind an option, such as the cards of Settings | `release/` |
@@ -33,7 +33,7 @@ A product here inherits one of LineageOS whole, then `config/common.mk`, which a
 | `products/` | One file per product | Hand |
 | `config/common.mk` | What every product includes | Hand |
 | `config/overlays.mk` | The list of generated overlays | `assemble.py` |
-| `home/` | `Android.bp`, by hand; the APK, its commit, and its permission lists | `assemble.py`. The APK and `COMMIT` are not in Git. |
+| `home/`, `clock/` | One app each: `Android.bp`, by hand; the APK, its commit, and its permission lists | `assemble.py`, for the apps in its `APPS`. The APK and `COMMIT` are not in Git. |
 | `overlay/CobogosDefaultsOverlay/` | Type and defaults of the whole system: dark theme, three buttons, Home as multitasking | Hand |
 | `overlay/CobogosPrivacyOverlay/` | Turns off the sending of usage data to the servers of LineageOS, which LineageOS has on. `assemble.py` takes the option out of the setup wizard and of Settings. | Hand |
 | `overlay/framework/`, `systemui/`, `settings/`, `permissions/` | `factory/` is the look the system starts with. Each other directory is one Accent or Corner Style. | `assemble.py` |

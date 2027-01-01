@@ -3,9 +3,10 @@
 
 include vendor/cobogos/config/overlays.mk
 
-# What CobogOS adds to any LineageOS product. Home takes the place of the upstream launcher
-# through "overrides" in its own definition.
+# What CobogOS adds to any LineageOS product. Home and the apps of ours take the
+# place of the upstream ones through "overrides" in their own definitions.
 PRODUCT_PACKAGES += \
+    CobogosClock \
     CobogosHome \
     CobogosDefaultsOverlay \
     CobogosPrivacyOverlay \
@@ -16,7 +17,7 @@ PRODUCT_PACKAGES += \
     SourceSans3-Semibold.ttf
 
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.cobogos.version=0.1
+    ro.cobogos.version=0.6
 
 # Brise has no blur: what is behind a surface is covered or darkened. Apps are told that there is none.
 PRODUCT_PRODUCT_PROPERTIES += \
