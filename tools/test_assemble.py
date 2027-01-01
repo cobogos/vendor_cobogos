@@ -42,6 +42,11 @@ class Assemble(unittest.TestCase):
                                '<uses-permission android:name="A" /><uses-permission android:name="B" android:maxSdkVersion="32" /></manifest>')
         self.assertEqual(assemble.requested(manifest), ["A"])
 
+    def test_a_class_android_looks_for_by_name_is_in_the_app(self):
+        manifest = '<activity android:name=".Main" /><service android:name="org.a.call.Calls" />'
+        self.assertEqual(assemble.nowhere("org.a", manifest, ["<string>org.a.Main</string><string>org.a.call.Calls</string><string>org.a</string>"]), [])
+        self.assertEqual(assemble.nowhere("org.a", manifest, ["<string>org.a.Dialer</string>", "<string>org.b.Other</string>"]), ["org.a.Dialer"])
+
     def test_a_permission_in_the_wrong_list_is_found(self):
         levels = {"P": ["signature", "privileged"], "S": ["signature", "recents"]}
         self.assertEqual(assemble.misfiled(HOME, levels), [])

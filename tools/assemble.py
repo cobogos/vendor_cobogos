@@ -59,6 +59,13 @@ def permission_files(app, component):
     return files
 
 
+def nowhere(package, manifest, overlays):
+    """The classes of an app that Android is told to look for by name, and that its manifest does not have."""
+    has = {package + name if name.startswith(".") else name for name in re.findall(r'android:name="([^"]+)"', manifest)}
+    told = {name for text in overlays for name in re.findall(rf">({re.escape(package)}\.[\w.]+)<", text)}
+    return sorted(told - has)
+
+
 def undeclared(component, asked, privileged):
     """Permissions requested that only the system gives, and that the component does not declare."""
     declared = {*component.get("privileged", {}), *component.get("signature", {})}
@@ -756,6 +763,10 @@ def main():
         wrong = misfiled(component, levels)
         if wrong:
             sys.exit(f"{app}/permissions.json has in the wrong list, privileged or signature: {', '.join(wrong)}")
+        manifest = (cobogos / app / "src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+        lost = nowhere(component["package"], manifest, [path.read_text(encoding="utf-8") for path in (HERE / "overlay/static/packages/services").rglob("*.xml")])
+        if lost:
+            sys.exit(f"{app} does not have what overlay/static tells Android to look for: {', '.join(lost)}")
     files = {HERE / name: content.encode() for name, content in texts(cobogos, args.tree).items()}
     for file in WEIGHTS:
         files[HERE / f"fonts/SourceSans3-{file}.ttf"] = (cobogos / f"brise/library/src/main/res/font/source_sans_3_{file.lower()}.ttf").read_bytes()

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The phone app of the system, where Android opens it by name. -->
+    <string name="ui_default_package" translatable="false">org.cobogos.phone</string>
+    <string name="dialer_default_class" translatable="false">org.cobogos.phone.PhoneActivity</string>
+</resources>

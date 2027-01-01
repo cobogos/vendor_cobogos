@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Where Android looks for the phone app of the system. With the names of another app, a call arrives and nothing shows it. -->
+    <string name="incall_default_class" translatable="false">org.cobogos.phone.call.CallService</string>
+    <string name="dialer_default_class" translatable="false">org.cobogos.phone.PhoneActivity</string>
+</resources>
