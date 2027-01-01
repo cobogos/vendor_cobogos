@@ -131,13 +131,15 @@
     <integer name="brise_motion_duration_feather_step">40</integer>
     <integer name="brise_motion_duration_shrink">320</integer>
     <integer name="brise_motion_duration_hold">450</integer>
+    <integer name="brise_motion_duration_rest">150</integer>
     <integer name="brise_motion_duration_panel">280</integer>
     <integer name="brise_motion_duration_notification">5000</integer>
     <integer name="brise_motion_duration_loading">1800</integer>
     <integer name="brise_motion_duration_loading_step">180</integer>
-    <integer name="brise_motion_duration_boot_mark">1800</integer>
-    <integer name="brise_motion_duration_boot_name">2500</integer>
-    <integer name="brise_motion_duration_boot_rest">700</integer>
+    <integer name="brise_motion_duration_boot_away">400</integer>
+    <integer name="brise_motion_duration_boot_mark">900</integer>
+    <integer name="brise_motion_duration_boot_name">1200</integer>
+    <integer name="brise_motion_duration_boot_rest">400</integer>
     <item name="brise_motion_press_scale_control" type="dimen" format="float">0.97</item>
     <item name="brise_motion_press_scale_tile" type="dimen" format="float">0.96</item>
     <dimen name="brise_motion_distance_arrive">72dp</dimen>

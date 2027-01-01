@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- The shape of the keyboard (docs/brise/keyboard.md): rectangular keys close to each other. Their corners are in overlay/keyboard/, which follows the Corner Style. -->
+<resources>
+    <!-- Only the drawing gets closer: a key answers to the space around it too. -->
+    <fraction name="config_key_vertical_gap_you">2.6%p</fraction>
+    <fraction name="config_key_horizontal_gap_holo">1.1%p</fraction>
+    <fraction name="config_key_letter_ratio_you">50%</fraction>
+
+    <!-- The letter over a pressed key is on the Accent, as on Windows Phone. -->
+    <style name="MainKeyboardView.You" parent="KeyboardView.You">
+        <item name="keyPreviewTextColor">@color/brise_on_accent</item>
+    </style>
+
+    <!-- The other looks of this keyboard are not of Brise. This one follows the theme of the phone. -->
+    <string-array name="keyboard_theme_names" translatable="false">
+        <item>@string/keyboard_theme_material_follow_system</item>
+    </string-array>
+    <integer-array name="keyboard_theme_ids" translatable="false">
+        <item>6</item>
+    </integer-array>
+</resources>

@@ -20,6 +20,8 @@
     <dimen name="notification_2025_expand_button_pill_width">24dp</dimen>
     <dimen name="notification_2025_expand_button_vertical_icon_padding">0dp</dimen>
     <dimen name="notification_2025_expand_button_horizontal_icon_padding">0dp</dimen>
+    <!-- The answer and hang up of a call, as tall as any button of Brise. -->
+    <dimen name="notification_action_emphasized_inset_vertical">2dp</dimen>
     <dimen name="notification_title_text_size">21sp</dimen>
     <dimen name="notification_text_size">14sp</dimen>
 </resources>

@@ -4,5 +4,6 @@
     <dimen name="config_dialogCornerRadius">4dp</dimen>
     <dimen name="config_bottomDialogCornerRadius">4dp</dimen>
     <dimen name="config_buttonCornerRadius">3dp</dimen>
+    <dimen name="notification_action_button_radius">3dp</dimen>
     <dimen name="brise_radius_inner">2dp</dimen>
 </resources>

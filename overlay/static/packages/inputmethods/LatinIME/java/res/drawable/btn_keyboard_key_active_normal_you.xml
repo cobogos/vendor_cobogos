@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/brise_accent" />
+    <corners android:radius="@dimen/keyboard_key_corner_radius_you" />
+    <size android:width="@dimen/keyboard_key_popup_action_size" android:height="@dimen/keyboard_key_popup_action_size" />
+</shape>

@@ -126,6 +126,15 @@ VOLUME_ICONS = {
 }
 
 
+# The Brise icon that takes the place of each icon of the keyboard, and whether it is on a key in the Accent.
+KEYBOARD_ICONS = {
+    "shift": ("shift", False), "shift_locked": ("shiftlock", False), "delete": ("erase", False), "smiley": ("smile", False),
+    "language_switch": ("browser", False), "voice": ("mic", False), "voice_off": ("micoff", False), "settings": ("gear", False),
+    "clipboard_paste": ("clipboard", False), "return": ("enter", True), "search": ("search", True), "send": ("send", True),
+    "next": ("right", True), "previous": ("left", True), "done": ("check", True),
+}
+
+
 # The buttons of the navigation bar, drawn as prototype/index.html has them, under the names of Android:
 # the box of the drawing, its path, and whether it is a line.
 NAVIGATION = {
@@ -645,6 +654,12 @@ def texts(cobogos, tree):
     for theirs, ours in VOLUME_ICONS.items():
         drawing = (tokens / f"res/drawable/brise_icon_{ours}.xml").read_text(encoding="utf-8")
         files[f"overlay/static/frameworks/base/packages/SystemUI/res/drawable/{theirs}.xml"] = in_text_color(drawing, "@color/materialColorOnSurface")
+    keyboard = "packages/inputmethods/LatinIME/java/res/drawable"
+    for theirs, (ours, on_accent) in KEYBOARD_ICONS.items():
+        if not (tree / f"{keyboard}/sym_keyboard_{theirs}.xml").exists():
+            raise SystemExit(f"sym_keyboard_{theirs} is no longer an icon of the keyboard: see KEYBOARD_ICONS")
+        drawing = (tokens / f"res/drawable/brise_icon_{ours}.xml").read_text(encoding="utf-8")
+        files[f"overlay/static/{keyboard}/sym_keyboard_{theirs}.xml"] = in_text_color(drawing, "@color/brise_on_accent" if on_accent else "?attr/keyIconTint")
     for name, drawing in NAVIGATION.items():
         files[f"overlay/static/frameworks/base/packages/SystemUI/res/drawable/{name}.xml"] = navigation(*drawing, mirrored=name == "ic_sysbar_back")
     settings = "overlay/static/packages/apps/Settings/res"
@@ -691,8 +706,9 @@ def texts(cobogos, tree):
     return files
 
 
-# The wallpapers, in the order the picker shows them. The first is the one the system starts with.
-WALLPAPERS = ("mural", "mural_dark", "wave", "wave_dark", "courtyard")
+# The wallpapers, in the order the picker shows them. The first is the one of the factory. The setup wizard
+# changes it to the second for who chooses the light theme.
+WALLPAPERS = ("mural_dark", "mural", "wave", "wave_dark", "courtyard")
 
 
 def wallpaper_list():

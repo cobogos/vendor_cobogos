@@ -3,8 +3,8 @@
 <resources>
     <string name="name" translatable="false">CobogOS wallpapers</string>
     <string-array name="partner_wallpapers" translatable="false">
-        <item>mural</item>
         <item>mural_dark</item>
+        <item>mural</item>
         <item>wave</item>
         <item>wave_dark</item>
         <item>courtyard</item>

@@ -57,6 +57,8 @@ All of it is in `overlay/static/`, written by `tools/assemble.py`. The second co
 | Status bar icons | `status_icons`, `STATUS_ICONS` | Each drawing of Android is replaced by the one of Brise with its meaning, in SystemUI and in SettingsLib. The battery and the clock are code, in the fork of `frameworks/base`. |
 | Volume | `VOLUME_ICONS` | The icons. The slider is code, in the same fork. |
 | Power menu | `power_menu.xml` and its two layouts, by hand | Its actions as Tiles |
+| Keyboard | `KEYBOARD_ICONS`; `brise_keyboard.xml`, `brise_keyboard_colors.xml`, and two drawables, by hand | The look of [Brise](https://github.com/cobogos/cobogos/blob/main/docs/brise/keyboard.md), and no other to choose |
+| Preview on the theme page of the setup | `theme_preview_wallpaper.jpg`, by hand, from the light copies of the wallpapers | The wallpaper of each theme |
 | First-run setup | `WIZARD_TITLES`, `WIZARD_MOTIONS`, `welcome`, `picture` | The titles, the motion between pages, the mark, and the drawing of the theme page. `page.xml`, by hand, keeps the title below the back button. |
 | Pages of Settings made for Google's expressive design | `brise_expressive.xml` of Settings, by hand | The image has that design off. The page of languages asks for its styles all the same, and closed Settings without them. |
 | Settings that send usage data | `without_statistics` | They are cut out of the pages of LineageOS, and assembling fails if the text to cut is no longer there |
