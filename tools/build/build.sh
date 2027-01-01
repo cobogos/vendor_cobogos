@@ -27,7 +27,8 @@ product=$1; shift
 # slim.sh hides directories, so some modules are missing on purpose. missing.sh names those that matter.
 export SOONG_ALLOW_MISSING_DEPENDENCIES=true SOONG_INCREMENTAL_ANALYSIS=false NINJA_HIGHMEM_NUM_JOBS=1
 if command -v ccache > /dev/null; then
-  export USE_CCACHE=1 CCACHE_EXEC=$(command -v ccache)
+  CCACHE_EXEC=$(command -v ccache)
+  export USE_CCACHE=1 CCACHE_EXEC
 fi
 source build/envsetup.sh > /dev/null
 lunch "$product" || exit 1

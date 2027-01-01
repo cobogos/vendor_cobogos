@@ -27,6 +27,7 @@ for keep in $keeps; do
     done
     [ $was_hidden = yes ] && break
     child="$parent"
+    # shellcheck disable=SC2194 # The list is fixed, and the child is looked for in it.
     case " cts/hostsidetests cts/tests development/samples device/google " in *" $child "*) break;; esac
     [ "$child" = . ] && { echo "slim.sh: $keep was not hidden" >&2; exit 1; }
   done
