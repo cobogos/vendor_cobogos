@@ -2,15 +2,57 @@ name: Checks
 
 on:
   pull_request:
+    # "edited" because the title is checked too.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  checks:
-    name: Checks
+  commits:
+    name: Commit format
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: cobogos/.github/checks/commits@3c139c971d5f68500f91ab6084c6a33c18fe9e8b # v1.0.0
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: cobogos/.github/checks/secrets@3c139c971d5f68500f91ab6084c6a33c18fe9e8b # v1.0.0
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cobogos/.github/checks/lint@3c139c971d5f68500f91ab6084c6a33c18fe9e8b # v1.0.0
+
+  tests:
+    name: Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

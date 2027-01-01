@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The actions, those of cobogos/.github among them: a new version of one arrives as a pull request.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci(deps)
