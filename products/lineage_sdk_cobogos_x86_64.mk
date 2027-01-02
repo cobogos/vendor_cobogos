@@ -11,3 +11,9 @@ $(call inherit-product, vendor/cobogos/config/common.mk)
 PRODUCT_NAME := lineage_sdk_cobogos_x86_64
 PRODUCT_MODEL := CobogOS for the emulator
 PRODUCT_BRAND := CobogOS
+
+# A fingerprint and a face that do not exist, to see what the lock screen does with them. They are
+# off until biometric_virtual_enabled is set, and are not in an image for users.
+PRODUCT_PACKAGES_DEBUG += \
+    com.android.hardware.biometrics.face.virtual \
+    com.android.hardware.biometrics.fingerprint.virtual

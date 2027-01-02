@@ -45,7 +45,7 @@ A product here inherits one of LineageOS whole, then `config/common.mk`, which a
 | `bootanimation/` | The boot animation | Copied by `assemble.py` |
 | `fonts/` | Source Sans 3, under the SIL Open Font License, and the list that gives it to every family Android's apps ask for | `assemble.py`, except `Android.bp` |
 | `replaced.find-ignore` | The manifest copies it into the directory of a LineageOS module that one of ours replaces, so that the build does not read that directory | Hand |
-| `tools/` | `assemble.py` and the tests; in `build/`, the scripts that build and start an image | Hand |
+| `tools/` | `assemble.py` and the tests; `sensors.sh`, which gives the emulator a fingerprint or a face; in `build/`, the scripts that build and start an image | Hand |
 
 ## What is changed, surface by surface
 
@@ -120,6 +120,23 @@ python3 -m unittest discover tools
 ```
 
 They check the permission lists, the font families, and that each overlay has the name Home looks for, and that this page names every path.
+
+## A fingerprint or a face in the emulator
+
+The image for the emulator has the sensors that Android makes for tests, turned off. They are in a build for development only. With the emulator on:
+
+```sh
+tools/sensors.sh fingerprint
+tools/sensors.sh face
+```
+
+It takes about 40 seconds, changes the PIN to 1234, and lasts until the emulator restarts. Then, with the screen locked and on:
+
+| To see | Run |
+|---|---|
+| The finger that is known | `adb shell setprop vendor.fingerprint.virtual.enrollment_hit 1`, then `adb shell cmd fingerprint fingerdown` |
+| Another finger | The same, with 7 in place of 1 |
+| The face that is known, or another | `adb shell setprop vendor.face.virtual.enrollment_hit 1`, or 7, then turn the screen off and on |
 
 ## Contributing
 
