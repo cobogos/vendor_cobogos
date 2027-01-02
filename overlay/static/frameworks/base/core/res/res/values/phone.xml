@@ -11,4 +11,7 @@
         <item>com.android.systemui</item>
         <item>android</item>
     </string-array>
+    <!-- Emergency, on the lock screen, in the menu of the power button, and in the setup. If the package
+         is not in the image, Android opens its own. -->
+    <string name="config_emergency_dialer_package" translatable="false">org.cobogos.phone</string>
 </resources>
