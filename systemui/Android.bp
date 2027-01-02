@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// What SystemUI may do from the first start on, which LineageOS does not let it.
+prebuilt_etc {
+    name: "default-permissions-com.android.systemui.xml",
+    src: "default-permissions.xml",
+    filename_from_src: false,
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}

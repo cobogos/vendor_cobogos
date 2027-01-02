@@ -15,7 +15,8 @@ PRODUCT_PACKAGES += \
     fonts_customization.xml \
     SourceSans3-Light.ttf \
     SourceSans3-Regular.ttf \
-    SourceSans3-Semibold.ttf
+    SourceSans3-Semibold.ttf \
+    default-permissions-com.android.systemui.xml
 
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.cobogos.version=0.6

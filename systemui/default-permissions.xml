@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<exceptions>
+    <exception package="com.android.systemui">
+        <!-- The next event of today, on the lock screen. The user may take it back. -->
+        <permission name="android.permission.READ_CALENDAR" fixed="false" />
+    </exception>
+</exceptions>
