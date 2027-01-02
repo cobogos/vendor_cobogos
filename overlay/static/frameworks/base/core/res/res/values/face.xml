@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The lock screen stays after the phone knows a face, to be read, until the swipe. The user
+         can choose otherwise in Settings. -->
+    <bool name="config_faceAuthDismissesKeyguard">false</bool>
+</resources>
